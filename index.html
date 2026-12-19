@@ -1,0 +1,3476 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
+  <script>if (top !== self) top.location = self.location.href;</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <title>لوحة تحكم مدير النظام | SaaS Admin Dashboard</title>
+  <link rel="icon" href="data:,">
+
+  <!-- Google Fonts: Cairo & Source Sans Pro -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Bootstrap 5 CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css">
+  <!-- AdminLTE 4 / Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- Chart.js for Live Analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- DOMPurify for XSS Protection -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.9/purify.min.js"></script>
+
+  <style>
+    :root {
+      --font-family-base: 'Cairo', system-ui, -apple-system, sans-serif;
+      --admin-primary: #2563eb;
+      --admin-sidebar-bg: #1e293b;
+      --admin-sidebar-text: #f8fafc;
+      --admin-body-bg: #f1f5f9;
+    }
+    body {
+      font-family: var(--font-family-base);
+      background-color: var(--admin-body-bg);
+      color: #334155;
+      overflow-x: hidden;
+    }
+    body.dark-mode {
+      --admin-body-bg: #0f172a;
+      background-color: var(--admin-body-bg);
+      color: #e2e8f0;
+    }
+    body.dark-mode .card, body.dark-mode .modal-content {
+      background-color: #1e293b;
+      color: #e2e8f0;
+      border-color: #334155;
+    }
+    body.dark-mode .table {
+      color: #e2e8f0;
+      border-color: #334155;
+    }
+    body.dark-mode .table-striped>tbody>tr:nth-of-type(odd)>* {
+      background-color: rgba(255, 255, 255, 0.03);
+    }
+    body.dark-mode .form-control, body.dark-mode .form-select {
+      background-color: #0f172a;
+      color: #f1f5f9;
+      border-color: #334155;
+    }
+    body.dark-mode .form-control:focus, body.dark-mode .form-select:focus {
+      background-color: #0f172a;
+      color: #ffffff;
+      border-color: var(--admin-primary);
+    }
+    body.dark-mode .input-group-text {
+      background-color: #334155;
+      color: #e2e8f0;
+      border-color: #334155;
+    }
+    body.dark-mode .bg-light {
+      background-color: #0f172a !important;
+      color: #e2e8f0 !important;
+    }
+    body.dark-mode .border {
+      border-color: #334155 !important;
+    }
+    .font-arabic {
+      font-family: 'Cairo', sans-serif;
+    }
+    .layout-wrapper {
+      display: flex;
+      width: 100%;
+      min-height: 100vh;
+      position: relative;
+    }
+    .sidebar {
+      width: 260px;
+      min-height: 100vh;
+      background-color: var(--admin-sidebar-bg);
+      color: var(--admin-sidebar-text);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      flex-shrink: 0;
+    }
+    .sidebar .nav-link {
+      color: #94a3b8;
+      font-weight: 600;
+      border-radius: 8px;
+      margin: 3px 8px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.92rem;
+      transition: all 0.2s ease;
+    }
+    .sidebar .nav-link:hover, .sidebar .nav-link.active {
+      color: #ffffff;
+      background-color: var(--admin-primary);
+    }
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(3px);
+      z-index: 1040;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .sidebar-backdrop.show {
+      display: block;
+      opacity: 1;
+    }
+    @media (max-width: 991.98px) {
+      .sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        right: 0;
+        z-index: 1050;
+        width: 280px;
+        transform: translateX(100%);
+        box-shadow: -5px 0 25px rgba(0, 0, 0, 0.35);
+        overflow-y: auto;
+      }
+      [dir="ltr"] .sidebar {
+        right: auto;
+        left: 0;
+        transform: translateX(-100%);
+        box-shadow: 5px 0 25px rgba(0, 0, 0, 0.35);
+      }
+      .sidebar.show {
+        transform: translateX(0) !important;
+      }
+      .main-content {
+        width: 100% !important;
+      }
+      .tab-content {
+        padding: 14px !important;
+      }
+      .navbar {
+        padding: 8px 12px !important;
+      }
+    }
+    @media (min-width: 992px) {
+      .sidebar {
+        width: 260px;
+        min-width: 260px;
+      }
+      .sidebar-backdrop {
+        display: none !important;
+      }
+    }
+    .main-content {
+      flex: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .kpi-card {
+      border: none;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+    }
+    .kpi-icon {
+      font-size: 2.2rem;
+      opacity: 0.85;
+    }
+    .table-responsive {
+      scrollbar-width: thin;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.35);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.55);
+    }
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      z-index: 9999;
+    }
+    [dir="ltr"] .toast-container {
+      left: auto;
+      right: 20px;
+    }
+  </style>
+  <script type="module" crossorigin src="./assets/main-C5OAD1EB.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/config-BLumorAS.js">
+</head>
+<body>
+
+<div class="layout-wrapper">
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" class="sidebar-backdrop" onclick="document.getElementById('admin-sidebar').classList.remove('show'); this.classList.remove('show'); document.body.style.overflow='';"></div>
+
+  <!-- Sidebar -->
+  <aside id="admin-sidebar" class="sidebar d-flex flex-column p-3">
+    <div class="d-flex align-items-center justify-content-between px-2 py-2 border-bottom border-secondary mb-3">
+      <div class="d-flex align-items-center gap-2">
+        <i class="fas fa-shield-alt fs-3 text-primary"></i>
+        <div>
+          <h6 class="mb-0 fw-bold">إدارة النظام SaaS</h6>
+          <small class="text-secondary">SuperAdmin</small>
+        </div>
+      </div>
+      <button id="btn-sidebar-close" class="btn btn-sm btn-outline-secondary text-white d-lg-none" type="button" aria-label="إغلاق" onclick="document.getElementById('admin-sidebar').classList.remove('show'); document.getElementById('sidebar-backdrop').classList.remove('show'); document.body.style.overflow='';">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <ul class="nav nav-pills flex-column mb-auto">
+      <li class="nav-item" data-permission="admin.dashboard.view">
+        <a href="#section-dashboard" class="nav-link active" data-bs-toggle="pill">
+          <i class="fas fa-chart-pie"></i>
+          <span>لوحة المؤشرات والتحليلات</span>
+        </a>
+      </li>
+      <li class="nav-item" data-permission="admin.tenants.manage">
+        <a href="#section-stores" class="nav-link" data-bs-toggle="pill">
+          <i class="fas fa-store"></i>
+          <span>إدارة المتاجر (Tenants)</span>
+        </a>
+      </li>
+      <li class="nav-item" data-permission="admin.subscriptions.manage">
+        <a href="#section-subscriptions" class="nav-link" data-bs-toggle="pill">
+          <i class="fas fa-tags"></i>
+          <span>الباقات والاشتراكات</span>
+        </a>
+      </li>
+      <li class="nav-item" data-permission="admin.subscription_requests.manage">
+        <a href="#section-requests" class="nav-link d-flex align-items-center justify-content-between" data-bs-toggle="pill">
+          <div class="d-flex align-items-center gap-2">
+            <i class="fas fa-money-check-alt text-warning"></i>
+            <span>طلبات الاشتراكات والترقيات</span>
+          </div>
+          <span id="badge-pending-requests" class="badge bg-danger rounded-pill">0</span>
+        </a>
+      </li>
+      <li class="nav-item" data-permission="admin.subscriptions.manage">
+        <a href="#view-referrals" class="nav-link" data-bs-toggle="pill">
+          <i class="fas fa-gift text-warning"></i>
+          <span>برنامج الإحالات والجوائز 🎁</span>
+        </a>
+      </li>
+      <li class="nav-item" data-permission="admin.billing.manage">
+        <a href="#section-billing" class="nav-link" data-bs-toggle="pill">
+          <i class="fas fa-file-invoice-dollar"></i>
+          <span>الفواتير والتحصيل المالي</span>
+        </a>
+      </li>
+      <li class="nav-item" data-permission="admin.broadcasts.manage">
+        <a href="#section-broadcasts" class="nav-link" data-bs-toggle="pill">
+          <i class="fas fa-bullhorn"></i>
+          <span>بث الإشعارات العامة</span>
+        </a>
+      </li>
+      <li class="nav-item" data-permission="admin.tickets.manage">
+        <a href="#section-support" class="nav-link d-flex align-items-center justify-content-between" data-bs-toggle="pill">
+          <div class="d-flex align-items-center gap-2">
+            <i class="fas fa-headset"></i>
+            <span>تذاكر الدعم الفني</span>
+          </div>
+          <span id="badge-open-tickets" class="badge bg-warning text-dark rounded-pill">0</span>
+        </a>
+      </li>
+      <li class="nav-item" data-permission="admin.employees.manage">
+        <a href="#section-admin-employees" class="nav-link" data-bs-toggle="pill">
+          <i class="fas fa-user-shield"></i>
+          <span>موظفي الإدارة (المساعدين)</span>
+        </a>
+      </li>
+      <li class="nav-item" data-permission="admin.employees.manage">
+        <a href="#section-users" class="nav-link" data-bs-toggle="pill">
+          <i class="fas fa-users-cog"></i>
+          <span>المستخدمين والمشرفين</span>
+        </a>
+      </li>
+      <li class="nav-item" data-permission="admin.settings.manage">
+        <a href="#section-permissions" class="nav-link" data-bs-toggle="pill">
+          <i class="fas fa-key"></i>
+          <span>كتالوج الصلاحيات والأدوار</span>
+        </a>
+      </li>
+      <li class="nav-item" data-permission="admin.audit_logs.view">
+        <a href="#section-audit" class="nav-link" data-bs-toggle="pill">
+          <i class="fas fa-clipboard-list"></i>
+          <span>سجل التدقيق (Audit Logs)</span>
+        </a>
+      </li>
+      <li class="nav-item" data-permission="admin.settings.manage">
+        <a href="#section-master-catalog" class="nav-link" data-bs-toggle="pill">
+          <i class="fas fa-barcode"></i>
+          <span>كتالوج الباركود العالمي</span>
+        </a>
+      </li>
+      <li class="nav-item" data-permission="admin.settings.manage">
+        <a href="#section-settings" class="nav-link" data-bs-toggle="pill">
+          <i class="fas fa-cogs"></i>
+          <span>إعدادات المنصة والبوابات</span>
+        </a>
+      </li>
+    </ul>
+
+    <div class="border-top border-secondary pt-3 mt-3">
+      <div class="d-flex align-items-center gap-2 px-2 mb-3">
+        <i class="fas fa-user-circle fs-4 text-secondary"></i>
+        <div class="overflow-hidden">
+          <div id="admin-user-name" class="fw-bold text-truncate">مدير النظام</div>
+          <small class="text-secondary">System Admin</small>
+        </div>
+      </div>
+      <button class="btn btn-outline-primary w-100 btn-sm mb-2 d-flex align-items-center justify-content-center gap-2" onclick="window.openAdminSettingsModal()">
+        <i class="fas fa-cog"></i> إعدادات الحساب
+      </button>
+      <button id="btn-logout" class="btn btn-outline-danger w-100 btn-sm d-flex align-items-center justify-content-center gap-2" onclick="window.logoutAdmin()">
+        <i class="fas fa-sign-out-alt"></i> تسجيل الخروج
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <div class="main-content">
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand navbar-light bg-white border-bottom px-3 px-md-4 py-2 sticky-top shadow-sm">
+      <div class="container-fluid p-0 d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center gap-2">
+          <!-- Mobile Sidebar Hamburger Toggle -->
+          <button id="btn-sidebar-toggle" class="btn btn-outline-primary btn-sm d-lg-none" type="button" aria-label="قائمة التنقل" onclick="document.getElementById('admin-sidebar').classList.add('show'); document.getElementById('sidebar-backdrop').classList.add('show'); document.body.style.overflow='hidden';">
+            <i class="fas fa-bars"></i>
+          </button>
+          <span class="navbar-text fw-bold text-primary text-truncate d-flex align-items-center">
+            <i class="fas fa-server me-2"></i>
+            <span class="d-none d-sm-inline">نظام POS & Inventory SaaS - AdminLTE Engine</span>
+            <span class="d-inline d-sm-none">SaaS Admin</span>
+          </span>
+        </div>
+
+        <div class="d-flex align-items-center gap-1 gap-md-2">
+          <!-- RTL / LTR Toggle -->
+          <button id="rtl-toggle" class="btn btn-sm btn-outline-secondary px-2" title="تبديل الاتجاه RTL/LTR">
+            <i class="fas fa-language"></i> <span class="d-none d-md-inline">عربي / EN</span>
+          </button>
+          <!-- Theme Toggle -->
+          <button id="theme-toggle" class="btn btn-sm btn-outline-secondary px-2" title="الوضع الليلي">
+            <i class="fas fa-moon"></i>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Tab Content -->
+    <div class="container-fluid p-3 p-md-4 tab-content flex-grow-1">
+      
+      <!-- 1. DASHBOARD OVERVIEW -->
+      <div class="tab-pane fade show active" id="section-dashboard">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+          <h3 class="fw-bold mb-0">نظرة عامة على النظام</h3>
+          <span class="badge bg-primary fs-6"><i class="fas fa-bolt"></i> RLS Multi-Tenant Active</span>
+        </div>
+
+        <!-- KPI Cards Row 1: Tenants & Accounts -->
+        <div class="row g-3 mb-3">
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card kpi-card bg-primary text-white p-3">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <h6 class="mb-1 text-white-50">إجمالي المتاجر</h6>
+                  <h2 id="stat-total-stores" class="fw-bold mb-0">0</h2>
+                </div>
+                <i class="fas fa-store kpi-icon"></i>
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card kpi-card bg-success text-white p-3">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <h6 class="mb-1 text-white-50">المتاجر النشطة</h6>
+                  <h2 id="stat-active-stores" class="fw-bold mb-0">0</h2>
+                </div>
+                <i class="fas fa-check-circle kpi-icon"></i>
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card kpi-card bg-warning text-dark p-3">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <h6 class="mb-1 text-black-50">إجمالي الحسابات</h6>
+                  <h2 id="stat-total-users" class="fw-bold mb-0">0</h2>
+                </div>
+                <i class="fas fa-users kpi-icon"></i>
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card kpi-card bg-info text-white p-3">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <h6 class="mb-1 text-white-50">عمليات التدقيق (Audit)</h6>
+                  <h2 id="stat-total-audits" class="fw-bold mb-0">0</h2>
+                </div>
+                <i class="fas fa-shield-alt kpi-icon"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI Cards Row 2: SaaS Platform Real Live Volume (GMV & POS) -->
+        <div class="row g-3 mb-4">
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card shadow-sm border-0 border-start border-4 border-success p-3 bg-white h-100">
+              <small class="text-secondary fw-bold d-block">إجمالي مبيعات المنصة (GMV)</small>
+              <h3 id="stat-platform-gmv" class="fw-bold text-success mb-0 mt-1">₪0.00</h3>
+              <small class="text-muted"><i class="fas fa-coins me-1"></i> حجم تداول المتاجر</small>
+            </div>
+          </div>
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card shadow-sm border-0 border-start border-4 border-primary p-3 bg-white h-100">
+              <small class="text-secondary fw-bold d-block">مجموع فواتير المبيعات</small>
+              <h3 id="stat-platform-sales-count" class="fw-bold text-primary mb-0 mt-1">0</h3>
+              <small class="text-muted"><i class="fas fa-receipt me-1"></i> عمليات بيع عبر الكاشير</small>
+            </div>
+          </div>
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card shadow-sm border-0 border-start border-4 border-warning p-3 bg-white h-100">
+              <small class="text-secondary fw-bold d-block">المتاجر المتصلة اليوم</small>
+              <h3 id="stat-active-shifts-today" class="fw-bold text-warning mb-0 mt-1">0 متجر متصل</h3>
+              <small class="text-muted"><i class="fas fa-cash-register me-1"></i> جلسات نقاط بيع نشطة</small>
+            </div>
+          </div>
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card shadow-sm border-0 border-start border-4 border-dark p-3 bg-white h-100">
+              <small class="text-secondary fw-bold d-block">منتجات الكتالوج الموحد</small>
+              <h3 id="stat-total-products" class="fw-bold text-dark mb-0 mt-1">0</h3>
+              <small class="text-muted"><i class="fas fa-barcode me-1"></i> باركودات موحدة بالمنصة</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Analytics Charts Row -->
+        <div class="row g-3 g-md-4 mb-4">
+          <div class="col-lg-4">
+            <div class="card shadow-sm h-100">
+              <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h6 class="fw-bold mb-0 text-primary"><i class="fas fa-chart-pie me-2"></i>توزيع المشتركين حسب الباقات</h6>
+                <span class="badge bg-primary-subtle text-primary">Live</span>
+              </div>
+              <div class="card-body d-flex align-items-center justify-content-center" style="position: relative; min-height: 260px; max-height: 300px;">
+                <canvas id="chart-plan-distribution"></canvas>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="card shadow-sm h-100">
+              <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h6 class="fw-bold mb-0 text-success"><i class="fas fa-chart-line me-2"></i>الإيرادات المتوقعة (MRR)</h6>
+                <span class="badge bg-success-subtle text-success">محدث</span>
+              </div>
+              <div class="card-body" style="position: relative; min-height: 260px; max-height: 300px;">
+                <canvas id="chart-revenue-trends"></canvas>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="card shadow-sm h-100">
+              <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h6 class="fw-bold mb-0 text-info"><i class="fas fa-trophy me-2"></i>أعلى المتاجر مبيعاً (Top 5)</h6>
+                <span class="badge bg-info-subtle text-info">GMV</span>
+              </div>
+              <div class="card-body" style="position: relative; min-height: 260px; max-height: 300px;">
+                <canvas id="chart-top-stores"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- System Health & Platform Metrics -->
+        <div class="row g-3 mb-4">
+          <div class="col-12 col-sm-6 col-lg-3">
+            <div class="card p-3 bg-white border-0 shadow-sm text-center h-100">
+              <i class="fas fa-shield-virus fs-2 text-success mb-2"></i>
+              <div class="fw-bold">حماية RLS السحابية</div>
+              <small class="text-success"><i class="fas fa-check-circle"></i> مفعلة 100% (Multi-Tenant)</small>
+            </div>
+          </div>
+          <div class="col-12 col-sm-6 col-lg-3">
+            <div class="card p-3 bg-white border-0 shadow-sm text-center h-100">
+              <i class="fas fa-bolt fs-2 text-warning mb-2"></i>
+              <div class="fw-bold">محرك Realtime Engine</div>
+              <small class="text-success" id="realtime-status-badge"><i class="fas fa-wifi"></i> متصل ولحظي</small>
+            </div>
+          </div>
+          <div class="col-12 col-sm-6 col-lg-3">
+            <div class="card p-3 bg-white border-0 shadow-sm text-center h-100">
+              <i class="fas fa-database fs-2 text-info mb-2"></i>
+              <div class="fw-bold">قيد الدفاتر المحاسبية</div>
+              <small class="text-secondary"><i class="fas fa-lock"></i> Append-Only Ledger</small>
+            </div>
+          </div>
+          <div class="col-12 col-sm-6 col-lg-3">
+            <div class="card p-3 bg-white border-0 shadow-sm text-center h-100">
+              <i class="fas fa-server fs-2 text-primary mb-2"></i>
+              <div class="fw-bold">سرعة الاستجابة المقدرة</div>
+              <small class="text-primary fw-bold"><i class="fas fa-tachometer-alt"></i> ~28 ms (Ultra Fast)</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. STORES / TENANTS MANAGEMENT -->
+      <div class="tab-pane fade" id="section-stores">
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+          <div>
+            <h3 class="fw-bold mb-0">إدارة المستأجرين والمتاجر</h3>
+            <small class="text-secondary">عرض وبحث وتحليل نشاط المتاجر المسجلة في المنصة.</small>
+          </div>
+          <div class="d-flex gap-2 flex-wrap">
+            <button class="btn btn-outline-success btn-sm d-flex align-items-center gap-1" onclick="window.exportStoresCsv()">
+              <i class="fas fa-file-excel"></i> تصدير المتاجر
+            </button>
+            <button class="btn btn-primary btn-sm d-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#modal-create-store">
+              <i class="fas fa-plus"></i> إضافة محل جديد
+            </button>
+          </div>
+        </div>
+
+        <div class="card shadow-sm">
+          <div class="card-header bg-white py-3">
+            <div class="row g-2 align-items-center">
+              <div class="col-md-6">
+                <div class="input-group input-group-sm">
+                  <span class="input-group-text bg-light"><i class="fas fa-search"></i></span>
+                  <input type="text" id="search-stores" class="form-control" placeholder="ابحث باسم المحل، المالك، رقم الهاتف، أو نوع النشاط..." oninput="window.filterStoresTable()">
+                </div>
+              </div>
+              <div class="col-md-3">
+                <select id="filter-stores-status" class="form-select form-select-sm" onchange="window.filterStoresTable()">
+                  <option value="">جميع الحالات (الكل)</option>
+                  <option value="active">المتاجر النشطة فقط</option>
+                  <option value="inactive">المتاجر المعطلة</option>
+                </select>
+              </div>
+              <div class="col-md-3 text-end">
+                <span class="badge bg-light text-dark border p-2 w-100" id="stores-count-badge">المتاجر: 0</span>
+              </div>
+            </div>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover table-striped align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>#</th>
+                    <th>اسم المحل</th>
+                    <th>نوع النشاط</th>
+                    <th>المالك</th>
+                    <th>العملة</th>
+                    <th>الحالة</th>
+                    <th>الإجراءات</th>
+                  </tr>
+                </thead>
+                <tbody id="stores-table-body">
+                  <!-- Loaded dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. ADMIN EMPLOYEES -->
+      <div class="tab-pane fade" id="section-admin-employees">
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+          <div>
+            <h3 class="fw-bold mb-0">موظفي الإدارة (المساعدين)</h3>
+            <small class="text-secondary">إضافة وتعديل مساعدين لمدير النظام وتخصيص صلاحياتهم.</small>
+          </div>
+          <button class="btn btn-primary btn-sm d-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#modal-admin-employee" onclick="window.prepareAdminEmployeeModal()">
+            <i class="fas fa-plus"></i> إضافة مساعد جديد
+          </button>
+        </div>
+
+        <div class="card shadow-sm">
+          <div class="card-header bg-white py-3">
+            <div class="row g-2 align-items-center">
+              <div class="col-md-6">
+                <div class="input-group input-group-sm">
+                  <span class="input-group-text bg-light"><i class="fas fa-search"></i></span>
+                  <input type="text" id="search-admin-employees" class="form-control" placeholder="ابحث بالاسم، البريد، أو الهاتف..." oninput="window.filterAdminEmployeesTable()">
+                </div>
+              </div>
+              <div class="col-md-6 text-end">
+                <span class="badge bg-light text-dark border p-2" id="admin-employees-count-badge">المساعدين: 0</span>
+              </div>
+            </div>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover table-striped align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>#</th>
+                    <th>الاسم الكامل</th>
+                    <th>الدور (الصلاحية)</th>
+                    <th>الحالة</th>
+                    <th>الإجراءات</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-employees-table-body">
+                  <!-- Loaded dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. USERS MANAGEMENT -->
+      <div class="tab-pane fade" id="section-users">
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+          <div>
+            <h3 class="fw-bold mb-0">إدارة المستخدمين وحسابات النظام</h3>
+            <small class="text-secondary">متابعة الحسابات المسجلة وتعيين صلاحيات الإدارة العليا.</small>
+          </div>
+          <button class="btn btn-outline-success btn-sm d-flex align-items-center gap-1" onclick="window.exportUsersCsv()">
+            <i class="fas fa-file-excel"></i> تصدير المستخدمين
+          </button>
+        </div>
+
+        <div class="card shadow-sm">
+          <div class="card-header bg-white py-3">
+            <div class="row g-2 align-items-center">
+              <div class="col-md-6">
+                <div class="input-group input-group-sm">
+                  <span class="input-group-text bg-light"><i class="fas fa-search"></i></span>
+                  <input type="text" id="search-users" class="form-control" placeholder="ابحث بالاسم الكامل، البريد، أو رقم الهاتف..." oninput="window.filterUsersTable()">
+                </div>
+              </div>
+              <div class="col-md-3">
+                <select id="filter-users-role" class="form-select form-select-sm" onchange="window.filterUsersTable()">
+                  <option value="">جميع الحسابات</option>
+                  <option value="admin">مدراء النظام (SuperAdmins)</option>
+                  <option value="user">المستخدمين العاديين</option>
+                </select>
+              </div>
+              <div class="col-md-3 text-end">
+                <span class="badge bg-light text-dark border p-2 w-100" id="users-count-badge">المستخدمين: 0</span>
+              </div>
+            </div>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover table-striped align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>#</th>
+                    <th>الاسم الكامل</th>
+                    <th>رقم الهاتف</th>
+                    <th>نوع الحساب</th>
+                    <th>التحكم بالصلاحية</th>
+                  </tr>
+                </thead>
+                <tbody id="users-table-body">
+                  <!-- Loaded dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. SUBSCRIPTIONS & PLANS -->
+      <div class="tab-pane fade" id="section-subscriptions">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+          <div>
+            <h3 class="fw-bold mb-1">إدارة باقات واشتراكات النظام</h3>
+            <p class="text-secondary mb-0">تحكم كامل في أسعار الباقات، حدود المتاجر والموظفين، ومتابعة اشتراكات المستأجرين.</p>
+          </div>
+          <button class="btn btn-primary d-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#modal-create-plan" onclick="window.prepareNewPlanModal()">
+            <i class="fas fa-plus"></i> إضافة باقة جديدة
+          </button>
+        </div>
+
+        <!-- Subscriptions KPI Cards -->
+        <div class="row g-2 g-md-3 mb-4">
+          <div class="col-6 col-lg-3">
+            <div class="card kpi-card bg-white p-3 border-start border-primary border-4 h-100">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <small class="text-secondary fw-bold">الباقات المتاحة</small>
+                  <h3 id="sub-kpi-plans" class="fw-bold mb-0 text-primary">0</h3>
+                </div>
+                <i class="fas fa-cubes kpi-icon text-primary"></i>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="card kpi-card bg-white p-3 border-start border-success border-4 h-100">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <small class="text-secondary fw-bold">الاشتراكات النشطة</small>
+                  <h3 id="sub-kpi-active" class="fw-bold mb-0 text-success">0</h3>
+                </div>
+                <i class="fas fa-check-circle kpi-icon text-success"></i>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="card kpi-card bg-white p-3 border-start border-danger border-4 h-100">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <small class="text-secondary fw-bold">الاشتراكات المنتهية / المعلقة</small>
+                  <h3 id="sub-kpi-trials" class="fw-bold mb-0 text-danger">0</h3>
+                </div>
+                <i class="fas fa-exclamation-triangle kpi-icon text-danger"></i>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="card kpi-card bg-white p-3 border-start border-info border-4 h-100">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <small class="text-secondary fw-bold">الإيراد الشهري المتوقع (MRR)</small>
+                  <h3 id="sub-kpi-mrr" class="fw-bold mb-0 text-info">₪0</h3>
+                </div>
+                <i class="fas fa-shekel-sign kpi-icon text-info"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub Tabs -->
+        <ul class="nav nav-tabs mb-4">
+          <li class="nav-item">
+            <a class="nav-link active fw-bold" data-bs-toggle="tab" href="#subtab-plans">
+              <i class="fas fa-layer-group me-1"></i> كتالوج الباقات والأسعار
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link fw-bold" data-bs-toggle="tab" href="#subtab-store-subscriptions">
+              <i class="fas fa-store me-1"></i> اشتراكات المتاجر (Tenants)
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link fw-bold" data-bs-toggle="tab" href="#subtab-promo-codes" onclick="window.loadPromoCodes()">
+              <i class="fas fa-ticket-alt me-1"></i> كوبونات الخصم (Promo Codes)
+            </a>
+          </li>
+        </ul>
+
+        <div class="tab-content">
+          <!-- 4.1 Plans Catalog Tab -->
+          <div class="tab-pane fade show active" id="subtab-plans">
+            <div class="row g-4" id="plans-cards-container">
+              <!-- Loaded dynamically -->
+            </div>
+          </div>
+
+          <!-- 4.2 Store Subscriptions Tab -->
+          <div class="tab-pane fade" id="subtab-store-subscriptions">
+            <div class="card shadow-sm">
+              <div class="card-body p-0">
+                <div class="table-responsive">
+                  <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                      <tr>
+                        <th>المحل (Tenant)</th>
+                        <th>المالك</th>
+                        <th>الباقة الحالية</th>
+                        <th>الجوالات النشطة</th>
+                        <th>دورة الدفع</th>
+                        <th>تاريخ البدء</th>
+                        <th>تاريخ الانتهاء</th>
+                        <th>الحالة</th>
+                        <th>إجراءات</th>
+                      </tr>
+                    </thead>
+                    <tbody id="store-subscriptions-table-body">
+                      <!-- Loaded dynamically -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4.3 Promo & Discount Codes Tab -->
+          <div class="tab-pane fade" id="subtab-promo-codes">
+            <div class="card shadow-sm">
+              <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <h6 class="fw-bold mb-0 text-primary"><i class="fas fa-tags me-1"></i>كوبونات الخصم وقسائم التخفيض للاشتراكات</h6>
+                <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#modal-create-promo-code" onclick="window.prepareNewPromoCodeModal()">
+                  <i class="fas fa-plus me-1"></i> إنشاء كود خصم جديد
+                </button>
+              </div>
+              <div class="card-body p-0">
+                <div class="table-responsive">
+                  <table class="table table-hover align-middle mb-0 text-center">
+                    <thead class="table-light">
+                      <tr>
+                        <th>#</th>
+                        <th>كود الخصم (Promo Code)</th>
+                        <th>نوع وقيمة الخصم</th>
+                        <th>مرات الاستخدام</th>
+                        <th>تاريخ الانتهاء</th>
+                        <th>الحالة</th>
+                        <th>الإجراءات</th>
+                      </tr>
+                    </thead>
+                    <tbody id="promo-codes-table-body">
+                      <!-- Loaded dynamically -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4.5 SUBSCRIPTION REQUESTS (طلبات الاشتراكات والتحويل البنكي) -->
+      <div class="tab-pane fade" id="section-requests">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+          <div>
+            <h3 class="fw-bold mb-1">طلبات الاشتراكات والترقيات البنكية</h3>
+            <p class="text-secondary mb-0">مراجعة طلبات أصحاب المتاجر للترقية والتجديد بعد التحقق من إيصالات السداد، واعتمادها بضغطة زر واحدة.</p>
+          </div>
+          <div class="d-flex gap-2">
+            <select id="request-filter-status" class="form-select form-select-sm" style="width: 170px;" onchange="window.filterSubscriptionRequests()">
+              <option value="">جميع الطلبات</option>
+              <option value="pending" selected>قيد المراجعة (Pending)</option>
+              <option value="approved">تمت الموافقة (Approved)</option>
+              <option value="rejected">مرفوضة (Rejected)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Requests KPI Cards -->
+        <div class="row g-3 mb-4">
+          <div class="col-md-4">
+            <div class="card p-3 bg-white border-start border-danger border-4 shadow-sm">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <small class="text-secondary fw-bold">الطلبات قيد المراجعة</small>
+                  <h3 id="req-kpi-pending" class="fw-bold mb-0 text-danger">0</h3>
+                </div>
+                <i class="fas fa-hourglass-start fs-2 text-danger opacity-75"></i>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card p-3 bg-white border-start border-success border-4 shadow-sm">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <small class="text-secondary fw-bold">الطلبات المعتمدة</small>
+                  <h3 id="req-kpi-approved" class="fw-bold mb-0 text-success">0</h3>
+                </div>
+                <i class="fas fa-check-double fs-2 text-success opacity-75"></i>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card p-3 bg-white border-start border-primary border-4 shadow-sm">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <small class="text-secondary fw-bold">إجمالي المبالغ المطلوبة</small>
+                  <h3 id="req-kpi-total-amount" class="fw-bold mb-0 text-primary">₪0.00</h3>
+                </div>
+                <i class="fas fa-money-bill-wave fs-2 text-primary opacity-75"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Requests Table -->
+        <div class="card shadow-sm">
+          <div class="card-header bg-white py-3">
+            <div class="row g-2 align-items-center">
+              <div class="col-md-5">
+                <div class="input-group input-group-sm">
+                  <span class="input-group-text bg-light"><i class="fas fa-search"></i></span>
+                  <input type="text" id="search-sub-requests" class="form-control" placeholder="ابحث برقم الطلب، اسم المحل، المرجع البنكي، أو اسم المحول..." oninput="window.filterSubscriptionRequests()">
+                </div>
+              </div>
+              <div class="col-md-4">
+                <select id="request-filter-status" class="form-select form-select-sm" onchange="window.filterSubscriptionRequests()">
+                  <option value="">جميع الحالات (الكل)</option>
+                  <option value="pending" selected>قيد المراجعة فقط (Pending)</option>
+                  <option value="approved">تمت الموافقة والتفعيل (Approved)</option>
+                  <option value="rejected">الطلبات المرفوضة (Rejected)</option>
+                </select>
+              </div>
+              <div class="col-md-3 text-end">
+                <button class="btn btn-outline-success btn-sm w-100" onclick="window.exportRequestsCsv()">
+                  <i class="fas fa-file-excel me-1"></i> تصدير الطلبات
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>رقم الطلب</th>
+                    <th>المحل (Tenant)</th>
+                    <th>المالك</th>
+                    <th>الباقة المطلوبة</th>
+                    <th>الدورة</th>
+                    <th>المبلغ</th>
+                    <th>بيانات التحويل / المرجع</th>
+                    <th>تاريخ الطلب</th>
+                    <th>الحالة</th>
+                    <th>إجراءات</th>
+                  </tr>
+                </thead>
+                <tbody id="sub-requests-table-body">
+                  <!-- Loaded dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4.6 REFERRALS PROGRAM & REWARDS (برنامج الإحالات والجوائز) -->
+      <section class="tab-pane fade" id="view-referrals">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+          <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <h3 class="fw-bold mb-0">برنامج الإحالات والجوائز 🎁</h3>
+              <span id="ref-program-status-badge" class="badge bg-success d-inline-flex align-items-center gap-1">
+                <i class="fas fa-check-circle"></i> البرنامج نشط ومفعّل
+              </span>
+            </div>
+            <p class="text-secondary mb-0">إدارة ومكافأة المتاجر عند دعوة متاجر أخرى، وضبط شروط الاستحقاق، ومتابعة سجلات الإحالات واعتمادها يدوياً.</p>
+          </div>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-outline-primary btn-sm d-flex align-items-center gap-1" onclick="window.loadReferralsModule()">
+              <i class="fas fa-sync-alt"></i> تحديث البيانات
+            </button>
+          </div>
+        </div>
+
+        <!-- Referral Program KPI Cards -->
+        <div class="row g-2 g-md-3 mb-4">
+          <div class="col-12 col-md-4">
+            <div class="card kpi-card bg-white p-3 border-start border-primary border-4 h-100">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <small class="text-secondary fw-bold">إجمالي الإحالات المسجلة</small>
+                  <h3 id="ref-kpi-total" class="fw-bold mb-0 text-primary">0</h3>
+                  <small class="text-muted">دعوة تمت عبر المنصة</small>
+                </div>
+                <i class="fas fa-users-rays kpi-icon text-primary"></i>
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-md-4">
+            <div class="card kpi-card bg-white p-3 border-start border-success border-4 h-100">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <small class="text-secondary fw-bold">الإحالات المكتملة والمكافأة</small>
+                  <h3 id="ref-kpi-completed" class="fw-bold mb-0 text-success">0</h3>
+                  <small class="text-muted">تم استحقاق ومنح المكافأة</small>
+                </div>
+                <i class="fas fa-award kpi-icon text-success"></i>
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-md-4">
+            <div class="card kpi-card bg-white p-3 border-start border-warning border-4 h-100">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <small class="text-secondary fw-bold">إجمالي الأيام المجانية الممنوحة</small>
+                  <h3 id="ref-kpi-days" class="fw-bold mb-0 text-warning">0 يوم</h3>
+                  <small class="text-muted">أضيفت لصلاحيات اشتراكات المتاجر</small>
+                </div>
+                <i class="fas fa-gift kpi-icon text-warning"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1. Referral Program Settings Card -->
+        <div class="card shadow-sm border-0 mb-4">
+          <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div class="d-flex align-items-center gap-2">
+              <div class="avatar-xs rounded-circle bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                <i class="fas fa-sliders-h"></i>
+              </div>
+              <div>
+                <h5 class="fw-bold mb-0">إعدادات وسياسة برنامج الإحالات (Referral Program Settings)</h5>
+                <small class="text-secondary">التحكم في تفعيل البرنامج، مدة المكافآت بالأيام، وشروط الاستحقاق التلقائي</small>
+              </div>
+            </div>
+          </div>
+          <div class="card-body p-3 p-md-4">
+            <form id="form-referral-settings" onsubmit="window.saveReferralSettings(event)">
+              <!-- General Enable Toggle -->
+              <div class="p-3 mb-3 rounded border bg-light d-flex align-items-center justify-content-between flex-wrap gap-3">
+                <div>
+                  <div class="form-check form-switch form-switch-md mb-0">
+                    <input class="form-check-input" type="checkbox" id="setting-ref-is-enabled" checked role="switch">
+                    <label class="form-check-label fw-bold fs-6 text-dark me-2" for="setting-ref-is-enabled">
+                      تفعيل برنامج الإحالات بالكامل في المنصة
+                    </label>
+                  </div>
+                  <small class="text-muted d-block mt-1">عند التعطيل، سيتوقف قبول واستخدام أكواد الدعوة الجديدة في تسجيل المتاجر</small>
+                </div>
+                <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-3 py-2">
+                  <i class="fas fa-info-circle me-1"></i> يتم تطبيق التغييرات فور الحفظ
+                </span>
+              </div>
+
+              <!-- Numerical & Rules Grid -->
+              <div class="row g-3 mb-3">
+                <div class="col-12 col-md-6 col-lg-3">
+                  <label for="setting-ref-referrer-days" class="form-label fw-bold small text-dark">
+                    <i class="fas fa-calendar-plus text-primary me-1"></i> مكافأة المتجر الداعي (صاحب الكود)
+                  </label>
+                  <div class="input-group">
+                    <input type="number" id="setting-ref-referrer-days" class="form-control" min="1" max="365" value="30" required>
+                    <span class="input-group-text small">يوم مجاناً</span>
+                  </div>
+                  <small class="text-muted d-block mt-1">تضاف لصلاحية اشتراك الداعي</small>
+                </div>
+
+                <div class="col-12 col-md-6 col-lg-3">
+                  <label for="setting-ref-referred-days" class="form-label fw-bold small text-dark">
+                    <i class="fas fa-gift text-success me-1"></i> مكافأة المتجر المدعو (الجديد)
+                  </label>
+                  <div class="input-group">
+                    <input type="number" id="setting-ref-referred-days" class="form-control" min="0" max="365" value="14" required>
+                    <span class="input-group-text small">يوم مجاناً</span>
+                  </div>
+                  <small class="text-muted d-block mt-1">تضاف لصلاحية اشتراك المتجر الجديد</small>
+                </div>
+
+                <div class="col-12 col-md-6 col-lg-3">
+                  <label for="setting-ref-trigger-type" class="form-label fw-bold small text-dark">
+                    <i class="fas fa-bolt text-warning me-1"></i> شرط استحقاق الهدية
+                  </label>
+                  <select id="setting-ref-trigger-type" class="form-select" onchange="window.handleTriggerTypeChange()">
+                    <option value="invoices_count">عند إصدار عدد فواتير محدد</option>
+                    <option value="first_paid_subscription">عند أول اشتراك مدفوع للمتجر</option>
+                    <option value="immediate_registration">فوري ومباشر عند إتمام التسجيل</option>
+                  </select>
+                  <small class="text-muted d-block mt-1">المعيار المطلوب لمنح الأيام</small>
+                </div>
+
+                <div class="col-12 col-md-6 col-lg-3" id="setting-ref-target-invoices-container">
+                  <label for="setting-ref-target-invoices" class="form-label fw-bold small text-dark">
+                    <i class="fas fa-receipt text-info me-1"></i> عدد الفواتير المستهدفة
+                  </label>
+                  <div class="input-group">
+                    <input type="number" id="setting-ref-target-invoices" class="form-control" min="1" max="1000" value="5" required>
+                    <span class="input-group-text small">فاتورة مبيعات</span>
+                  </div>
+                  <small class="text-muted d-block mt-1">ينطبق عند اختيار شرط الفواتير</small>
+                </div>
+
+                <div class="col-12 col-md-6 col-lg-4">
+                  <label for="setting-ref-max-referrals" class="form-label fw-bold small text-dark">
+                    <i class="fas fa-shield-alt text-secondary me-1"></i> الحد الأقصى للإحالات لكل متجر
+                  </label>
+                  <div class="input-group">
+                    <input type="number" id="setting-ref-max-referrals" class="form-control" min="1" max="500" value="10" required>
+                    <span class="input-group-text small">إحالة كحد أقصى</span>
+                  </div>
+                  <small class="text-muted d-block mt-1">لمنع إساءة الاستخدام والتسجيل الوهمي</small>
+                </div>
+              </div>
+
+              <!-- Message Template Section -->
+              <div class="mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                  <label for="setting-ref-template" class="form-label fw-bold small text-dark mb-0">
+                    <i class="fas fa-comment-dots text-primary me-1"></i> قالب رسالة المشاركة والدعوة (Share Message Template)
+                  </label>
+                  <div class="d-flex align-items-center gap-1 flex-wrap">
+                    <small class="text-muted me-1">انقر لإدراج المتغير:</small>
+                    <button type="button" class="btn btn-xs btn-outline-primary rounded-pill px-2 py-0" onclick="window.insertTemplateVariable('code')">
+                      <code>{code}</code> كود الدعوة
+                    </button>
+                    <button type="button" class="btn btn-xs btn-outline-success rounded-pill px-2 py-0" onclick="window.insertTemplateVariable('referred_days')">
+                      <code>{referred_days}</code> أيام الهدية
+                    </button>
+                    <button type="button" class="btn btn-xs btn-outline-info rounded-pill px-2 py-0" onclick="window.insertTemplateVariable('app_link')">
+                      <code>{app_link}</code> رابط التطبيق
+                    </button>
+                  </div>
+                </div>
+                <textarea 
+                  id="setting-ref-template" 
+                  class="form-control font-arabic" 
+                  rows="3" 
+                  placeholder="اكتب قالب الرسالة الترحيبية..."
+                  required
+                ></textarea>
+                <small class="text-muted d-block mt-1">تظهر هذه الرسالة لصاحب المتجر في شاشة المشاركة عبر واتساب والرسائل النصية، ويتم استبدال المتغيرات تلقائياً.</small>
+              </div>
+
+              <!-- Form Submit Actions -->
+              <div class="d-flex justify-content-end gap-2 border-top pt-3">
+                <button type="button" class="btn btn-outline-secondary" onclick="window.loadReferralSettings()">
+                  إلغاء التغييرات
+                </button>
+                <button type="submit" id="btn-save-ref-settings" class="btn btn-primary d-flex align-items-center gap-2 px-4 shadow-sm">
+                  <i class="fas fa-save"></i> حفظ وتطبيق إعدادات الإحالات
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- 2. Referrals Table & Tracking Card -->
+        <div class="card shadow-sm border-0">
+          <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div class="d-flex align-items-center gap-2">
+              <div class="avatar-xs rounded-circle bg-success bg-opacity-10 text-success d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                <i class="fas fa-list-check"></i>
+              </div>
+              <div>
+                <div class="d-flex align-items-center gap-2">
+                  <h5 class="fw-bold mb-0">سجل الإحالات والمتابعة (Referrals Tracking)</h5>
+                  <span id="ref-records-count" class="badge bg-secondary">0 إحالة</span>
+                </div>
+                <small class="text-secondary">قائمة المتاجر الداعية والمدعوة، حالة إنجاز شروط الفواتير، وإجراءات الاعتماد الفوري</small>
+              </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <!-- Search Bar -->
+              <div class="input-group input-group-sm" style="width: 240px;">
+                <span class="input-group-text bg-white border-end-0"><i class="fas fa-search text-muted"></i></span>
+                <input 
+                  type="search" 
+                  id="ref-search-input" 
+                  class="form-control border-start-0" 
+                  placeholder="بحث باسم المتجر أو الكود..." 
+                  oninput="window.filterReferrals()"
+                >
+              </div>
+
+              <!-- Status Filter Dropdown -->
+              <select id="ref-filter-status" class="form-select form-select-sm" style="width: 170px;" onchange="window.filterReferrals()">
+                <option value="all">جميع الحالات</option>
+                <option value="pending">قيد الانتظار ⏳</option>
+                <option value="completed">مكتمل ومكافأ ✅</option>
+                <option value="rejected">مرفوض ❌</option>
+              </select>
+
+              <!-- Export CSV Button -->
+              <button type="button" class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1" onclick="window.exportReferralsCsv()">
+                <i class="fas fa-file-csv text-success"></i> تصدير CSV
+              </button>
+            </div>
+          </div>
+
+          <div class="card-body p-0">
+            <div id="referrals-alert-container" class="p-3 pb-0"></div>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>المتجر الداعي (صاحب الكود)</th>
+                    <th>كود الدعوة</th>
+                    <th>المتجر المدعو</th>
+                    <th>إنجاز الفواتير</th>
+                    <th>الحالة</th>
+                    <th>تاريخ المكافأة</th>
+                    <th class="text-center">إجراءات الإدارة</th>
+                  </tr>
+                </thead>
+                <tbody id="referrals-table-body">
+                  <tr>
+                    <td colspan="7" class="text-center py-5">
+                      <div class="spinner-border spinner-border-sm text-primary me-2"></div>
+                      <span class="text-muted">جاري تحميل سجل الإحالات...</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+      <div class="tab-pane fade" id="section-permissions">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h3 class="fw-bold mb-0">كتالوج الصلاحيات والأدوار المدمجة</h3>
+        </div>
+        <div id="permissions-matrix-container">
+          <!-- Loaded dynamically -->
+        </div>
+      </div>
+
+      <!-- 6. AUDIT LOGS -->
+      <div class="tab-pane fade" id="section-audit">
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+          <div>
+            <h3 class="fw-bold mb-0">سجل العمليات الحساسة (Realtime Audit Logs)</h3>
+            <small class="text-secondary">توثيق ومراقبة التغييرات على قاعدة البيانات والصلاحيات لحظياً.</small>
+          </div>
+          <button class="btn btn-outline-success btn-sm d-flex align-items-center gap-1" onclick="window.exportAuditCsv()">
+            <i class="fas fa-file-excel"></i> تصدير سجل التدقيق
+          </button>
+        </div>
+
+        <div class="card shadow-sm">
+          <div class="card-header bg-white py-3">
+            <div class="row g-2 align-items-center">
+              <div class="col-md-7">
+                <div class="input-group input-group-sm">
+                  <span class="input-group-text bg-light"><i class="fas fa-search"></i></span>
+                  <input type="text" id="search-audit-logs" class="form-control" placeholder="ابحث بنوع الكيان (Entity)، المستخدم، المحل، أو رقم السجل..." oninput="window.filterAuditLogsTable()">
+                </div>
+              </div>
+              <div class="col-md-5">
+                <select id="audit-filter-action" class="form-select form-select-sm">
+                  <option value="">جميع الحركات (ALL Actions)</option>
+                  <option value="CREATE">إنشاء (CREATE)</option>
+                  <option value="UPDATE">تعديل (UPDATE)</option>
+                  <option value="DELETE">حذف (DELETE)</option>
+                  <option value="OVERRIDE_PERMISSION">تعديل صلاحية (OVERRIDE)</option>
+                  <option value="APPROVE_SUBSCRIPTION_REQUEST">اعتماد طلب اشتراك</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover table-sm align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>الوقت</th>
+                    <th>نوع الحركة</th>
+                    <th>الكيان (Entity)</th>
+                    <th>المستخدم</th>
+                    <th>المحل</th>
+                    <th>التفاصيل</th>
+                  </tr>
+                </thead>
+                <tbody id="audit-table-body">
+                  <!-- Loaded dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7. BILLING & INVOICES -->
+      <div class="tab-pane fade" id="section-billing">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+          <div>
+            <h3 class="fw-bold mb-1">الفواتير والتحصيل المالي للاشتراكات</h3>
+            <p class="text-secondary mb-0">متابعة دفعات المتاجر، إصدار سندات القبض، ومراقبة الاشتراكات المستحقة للتجديد.</p>
+          </div>
+          <div class="d-flex gap-2 flex-wrap">
+            <button class="btn btn-outline-success btn-sm d-flex align-items-center gap-1" onclick="window.exportInvoicesCsv()">
+              <i class="fas fa-file-excel"></i> تصدير الفواتير
+            </button>
+            <button class="btn btn-success btn-sm d-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#modal-create-invoice" onclick="window.prepareNewInvoiceModal()">
+              <i class="fas fa-receipt"></i> إصدار سند قبض / فاتورة يدوية
+            </button>
+          </div>
+        </div>
+
+        <!-- Billing KPI Cards -->
+        <div class="row g-2 g-md-3 mb-4">
+          <div class="col-12 col-md-4">
+            <div class="card p-3 bg-white border-start border-success border-4 shadow-sm h-100">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <small class="text-secondary fw-bold">إجمالي المبالغ المحصلة</small>
+                  <h3 id="billing-kpi-collected" class="fw-bold mb-0 text-success">₪0.00</h3>
+                </div>
+                <i class="fas fa-money-bill-wave fs-2 text-success opacity-75"></i>
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-md-4">
+            <div class="card p-3 bg-white border-start border-warning border-4 shadow-sm h-100">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <small class="text-secondary fw-bold">اشتراكات تنتهي قريباً (7 أيام)</small>
+                  <h3 id="billing-kpi-expiring-soon" class="fw-bold mb-0 text-warning">0</h3>
+                </div>
+                <i class="fas fa-clock fs-2 text-warning opacity-75"></i>
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-md-4">
+            <div class="card p-3 bg-white border-start border-primary border-4 shadow-sm h-100">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <small class="text-secondary fw-bold">إجمالي الفواتير الصادرة</small>
+                  <h3 id="billing-kpi-total-invoices" class="fw-bold mb-0 text-primary">0</h3>
+                </div>
+                <i class="fas fa-file-invoice fs-2 text-primary opacity-75"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Expiring Soon Alert Banner (if any) -->
+        <div id="expiring-soon-alert-container" class="mb-4"></div>
+
+        <!-- Invoices Table -->
+        <div class="card shadow-sm">
+          <div class="card-header bg-white py-3">
+            <div class="row g-2 align-items-center">
+              <div class="col-md-7">
+                <div class="input-group input-group-sm">
+                  <span class="input-group-text bg-light"><i class="fas fa-search"></i></span>
+                  <input type="text" id="search-invoices" class="form-control" placeholder="ابحث برقم الفاتورة، اسم المحل، أو طريقة الدفع..." oninput="window.filterInvoices()">
+                </div>
+              </div>
+              <div class="col-md-5">
+                <select id="invoice-filter-status" class="form-select form-select-sm" onchange="window.filterInvoices()">
+                  <option value="">جميع الحالات (الكل)</option>
+                  <option value="paid">مدفوعة فقط (Paid)</option>
+                  <option value="pending">معلقة (Pending)</option>
+                  <option value="failed">فاشلة (Failed)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>رقم الفاتورة</th>
+                    <th>المحل (Tenant)</th>
+                    <th>المبلغ</th>
+                    <th>دورة الفوترة</th>
+                    <th>طريقة الدفع</th>
+                    <th>تاريخ الدفع</th>
+                    <th>الحالة</th>
+                    <th>إجراءات</th>
+                  </tr>
+                </thead>
+                <tbody id="invoices-table-body">
+                  <!-- Loaded dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8. SYSTEM BROADCASTS -->
+      <div class="tab-pane fade" id="section-broadcasts">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+          <div>
+            <h3 class="fw-bold mb-1">بث الإشعارات العامة لجميع المتاجر</h3>
+            <p class="text-secondary mb-0">إرسال تنبيهات ورسائل تظهر مباشرة داخل تطبيق الجوال والـ POS لأصحاب المتاجر والموظفين.</p>
+          </div>
+          <button class="btn btn-primary d-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#modal-create-broadcast" onclick="window.prepareNewBroadcastModal()">
+            <i class="fas fa-plus"></i> إنشاء بث إشعار جديد
+          </button>
+        </div>
+
+        <div class="row g-4">
+          <!-- Active Broadcasts list -->
+          <div class="col-12">
+            <div class="card shadow-sm">
+              <div class="card-header bg-white py-3">
+                <h5 class="fw-bold mb-0"><i class="fas fa-broadcast-tower text-primary me-2"></i>سجل الإشعارات المرسلة</h5>
+              </div>
+              <div class="card-body p-0">
+                <div class="table-responsive">
+                  <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                      <tr>
+                        <th>النوع</th>
+                        <th>عنوان الإشعار</th>
+                        <th>نص الرسالة</th>
+                        <th>الجمهور المستهدف</th>
+                        <th>تاريخ الإرسال</th>
+                        <th>الحالة</th>
+                        <th>إجراءات</th>
+                      </tr>
+                    </thead>
+                    <tbody id="broadcasts-table-body">
+                      <!-- Loaded dynamically -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 9. SUPPORT TICKETS -->
+      <div class="tab-pane fade" id="section-support">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+          <div>
+            <h3 class="fw-bold mb-1">تذاكر الدعم الفني وخدمة العملاء</h3>
+            <p class="text-secondary mb-0">استقبال ومتابعة بلاغات واستفسارات أصحاب المتاجر والرد عليها فورياً.</p>
+          </div>
+          <div class="d-flex gap-2">
+            <select id="ticket-filter-status" class="form-select form-select-sm" style="width: 170px;" onchange="window.filterTickets()">
+              <option value="">جميع التذاكر</option>
+              <option value="open">مفتوحة (Open)</option>
+              <option value="in_progress">قيد المعالجة (In Progress)</option>
+              <option value="resolved">تم الحل (Resolved)</option>
+              <option value="closed">مغلقة (Closed)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Tickets Table -->
+        <div class="card shadow-sm">
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>رقم التذكرة</th>
+                    <th>المحل / المرسل</th>
+                    <th>موضوع التذكرة</th>
+                    <th>الأولوية</th>
+                    <th>الحالة</th>
+                    <th>تاريخ الإنشاء</th>
+                    <th>إجراءات</th>
+                  </tr>
+                </thead>
+                <tbody id="tickets-table-body">
+                  <!-- Loaded dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 10. PLATFORM SETTINGS -->
+      <div class="tab-pane fade" id="section-settings">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <div>
+            <h3 class="fw-bold mb-1">إعدادات المنصة وبوابات الدفع الإلكتروني</h3>
+            <p class="text-secondary mb-0">تخصيص هوية المنصة، بيانات الدعم، وبوابات الدفع التلقائي للاشتراكات.</p>
+          </div>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+              <div class="card-header bg-white py-3">
+                <h5 class="fw-bold mb-0"><i class="fas fa-sliders-h text-primary me-2"></i>معلومات وهيكل المنصة</h5>
+              </div>
+              <div class="card-body p-4">
+                <form id="platform-info-form">
+                  <div class="mb-3">
+                    <label class="form-label fw-bold">اسم المنصة الرسمي</label>
+                    <input type="text" id="setting-platform-name" class="form-control" value="منصة إدارة المتاجر الذكية SaaS POS" required>
+                  </div>
+                  <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                      <label class="form-label fw-bold">البريد الإلكتروني للدعم</label>
+                      <input type="email" id="setting-support-email" class="form-control" value="support@saaspos.com" required>
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label fw-bold">هاتف / واتساب الدعم</label>
+                      <input type="text" id="setting-support-phone" class="form-control" value="+966 50 000 0000" required>
+                    </div>
+                  </div>
+                  <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                      <label class="form-label fw-bold">العملة الافتراضية للنظام</label>
+                      <select id="setting-default-currency" class="form-select">
+                        <option value="ILS" selected>شيكل إسرائيلي (ILS ₪)</option>
+                        <option value="USD">دولار أمريكي (USD $)</option>
+                        <option value="JOD">دينار أردني (JOD)</option>
+                        <option value="SAR">ريال سعودي (SAR)</option>
+                        <option value="AED">درهم إماراتي (AED)</option>
+                        <option value="EGP">جنيه مصري (EGP)</option>
+                      </select>
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label fw-bold">مدة التجربة الافتراضية (أيام)</label>
+                      <input type="number" id="setting-trial-days" class="form-control" value="14" min="1" max="90" required>
+                    </div>
+                  </div>
+                  <button type="submit" class="btn btn-primary fw-bold px-4">
+                    <i class="fas fa-save me-1"></i> حفظ إعدادات المنصة
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+              <div class="card-header bg-white py-3">
+                <h5 class="fw-bold mb-0"><i class="fas fa-credit-card text-success me-2"></i>بوابات الدفع والتحويل البنكي</h5>
+              </div>
+              <div class="card-body p-4">
+                <form id="payment-gateways-form">
+                  <!-- Bank Transfer Details -->
+                  <div class="p-3 bg-light rounded border mb-3 border-primary">
+                    <h6 class="fw-bold text-primary mb-3"><i class="fas fa-university me-1"></i> إعدادات الحساب البنكي (تظهر للتجار)</h6>
+                    <div class="row g-2">
+                      <div class="col-md-6">
+                        <label class="form-label small fw-bold">اسم البنك</label>
+                        <input type="text" id="setting-bank-name" class="form-control form-control-sm" placeholder="مثال: البنك الإسلامي الفلسطيني" required>
+                      </div>
+                      <div class="col-md-6">
+                        <label class="form-label small fw-bold">اسم الحساب</label>
+                        <input type="text" id="setting-account-name" class="form-control form-control-sm" placeholder="مثال: شركة SaaS POS" required>
+                      </div>
+                      <div class="col-md-6">
+                        <label class="form-label small fw-bold">رقم الحساب / الايبان</label>
+                        <input type="text" id="setting-account-number" class="form-control form-control-sm text-start" style="direction:ltr;" required>
+                      </div>
+                      <div class="col-md-6">
+                        <label class="form-label small fw-bold">العملة</label>
+                        <input type="text" id="setting-currency" class="form-control form-control-sm" placeholder="مثال: شيكل (ILS)" required>
+                      </div>
+                    </div>
+                  </div>
+
+                  <button type="submit" class="btn btn-success fw-bold px-4">
+                    <i class="fas fa-save me-1"></i> حفظ إعدادات بوابات الدفع
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <!-- App Controls & Maintenance Mode Card -->
+          <div class="col-12">
+            <div class="card shadow-sm border-danger-subtle">
+              <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0"><i class="fas fa-mobile-alt text-danger me-2"></i>التحكم في تطبيق الجوال ووضع الصيانة العام</h5>
+                <span class="badge bg-danger-subtle text-danger">Live App Config</span>
+              </div>
+              <div class="card-body p-4">
+                <form id="app-controls-form">
+                  <div class="row g-4 mb-4">
+                    <div class="col-lg-6">
+                      <div class="p-3 bg-danger-subtle border border-danger rounded h-100">
+                        <div class="form-check form-switch mb-2">
+                          <input class="form-check-input" type="checkbox" id="setting-app-maintenance">
+                          <label class="form-check-label fw-bold text-danger" for="setting-app-maintenance">
+                            <i class="fas fa-tools me-1"></i> تفعيل وضع الصيانة العام (Maintenance Mode)
+                          </label>
+                        </div>
+                        <small class="text-secondary d-block mb-3">عند التفعيل، سيتم إيقاف تطبيق نقاط البيع مؤقتاً وعرض رسالة صيانة لجميع المتاجر والكاشيرات.</small>
+                        <label class="form-label small fw-bold">رسالة الصيانة التي ستظهر للمستخدمين:</label>
+                        <textarea id="setting-app-maintenance-msg" class="form-control form-control-sm" rows="3" placeholder="النظام في صيانة دورية مجدولة حالياً لتحسين الأداء..."></textarea>
+                      </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                      <div class="p-3 bg-light border rounded h-100">
+                        <div class="form-check form-switch mb-2">
+                          <input class="form-check-input" type="checkbox" id="setting-app-force-update">
+                          <label class="form-check-label fw-bold text-primary" for="setting-app-force-update">
+                            <i class="fas fa-sync-alt me-1"></i> فرض التحديث الإجباري للتطبيق (Force Update)
+                          </label>
+                        </div>
+                        <div class="row g-2 mb-3">
+                          <div class="col-6">
+                            <label class="form-label small fw-bold">أدنى إصدار مدعوم (Min Version):</label>
+                            <input type="text" id="setting-app-min-version" class="form-control form-control-sm" value="1.0.0" placeholder="1.0.0">
+                          </div>
+                          <div class="col-6">
+                            <label class="form-label small fw-bold">أحدث إصدار متوفر (Latest Version):</label>
+                            <input type="text" id="setting-app-latest-version" class="form-control form-control-sm" value="1.2.0" placeholder="1.2.0">
+                          </div>
+                        </div>
+                        <div class="mb-2">
+                          <label class="form-label small fw-bold">رابط متجر Google Play:</label>
+                          <input type="url" id="setting-app-play-url" class="form-control form-control-sm" placeholder="https://play.google.com/store/apps/details?id=com.saaspos.app">
+                        </div>
+                        <div>
+                          <label class="form-label small fw-bold">رابط متجر Apple App Store:</label>
+                          <input type="url" id="setting-app-ios-url" class="form-control form-control-sm" placeholder="https://apps.apple.com/app/id000000000">
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <button type="submit" class="btn btn-danger fw-bold px-4">
+                    <i class="fas fa-save me-1"></i> حفظ إعدادات تطبيق الجوال والصيانة
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <!-- Currency Exchange Rates Card -->
+          <div class="col-lg-6">
+            <div class="card shadow-sm h-100 border-info-subtle">
+              <div class="card-header bg-white py-3">
+                <h5 class="fw-bold mb-0 text-info"><i class="fas fa-exchange-alt me-2"></i>أسعار صرف العملات مقابل الشيكل (ILS ₪)</h5>
+              </div>
+              <div class="card-body p-4">
+                <form id="exchange-rates-form">
+                  <div class="p-3 bg-light rounded border mb-3">
+                    <div class="row g-3">
+                      <div class="col-6">
+                        <label class="form-label small fw-bold">سعر صرف الدولار (1 $ = ₪)</label>
+                        <div class="input-group input-group-sm">
+                          <span class="input-group-text">$</span>
+                          <input type="number" step="0.01" id="setting-rate-usd" class="form-control" value="3.75" required>
+                        </div>
+                      </div>
+                      <div class="col-6">
+                        <label class="form-label small fw-bold">سعر صرف الدينار (1 JOD = ₪)</label>
+                        <div class="input-group input-group-sm">
+                          <span class="input-group-text">JOD</span>
+                          <input type="number" step="0.01" id="setting-rate-jod" class="form-control" value="5.25" required>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <button type="submit" class="btn btn-info text-white fw-bold px-4">
+                    <i class="fas fa-save me-1"></i> حفظ أسعار الصرف
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <!-- System Health & Database Monitor -->
+          <div class="col-lg-6">
+            <div class="card shadow-sm h-100 border-success-subtle">
+              <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0 text-success"><i class="fas fa-heartbeat me-2"></i>مراقبة صحة النظام وقاعدة البيانات</h5>
+                <button type="button" class="btn btn-sm btn-outline-success" onclick="window.checkSystemHealth()">
+                  <i class="fas fa-sync-alt me-1"></i> فحص فوري
+                </button>
+              </div>
+              <div class="card-body p-4">
+                <div class="row g-3 text-center">
+                  <div class="col-6">
+                    <div class="p-3 bg-light rounded border">
+                      <small class="text-secondary d-block fw-bold mb-1">سرعة استجابة قاعدة البيانات</small>
+                      <h4 id="system-health-latency" class="fw-bold text-success mb-0"><i class="fas fa-tachometer-alt me-1"></i> ~28 ms</h4>
+                    </div>
+                  </div>
+                  <div class="col-6">
+                    <div class="p-3 bg-light rounded border">
+                      <small class="text-secondary d-block fw-bold mb-1">حالة اتصال Supabase</small>
+                      <span id="system-health-db-status" class="badge bg-success fs-6 mt-1">متصل وسليم 100%</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="alert alert-light border small text-muted mt-3 mb-0">
+                  <i class="fas fa-shield-alt text-primary me-1"></i> كافة طلبات النظام مشفرة عبر HTTPS ومحمية بسياسات العزل السحابي (Row-Level Security).
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Database Tables & Migrations Inspector Card -->
+          <div class="col-12">
+            <div class="card shadow-sm border-primary-subtle">
+              <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                  <h5 class="fw-bold mb-0 text-primary"><i class="fas fa-database me-2"></i>فاحص سلامة جداول قاعدة البيانات والترحيلات (Database Inspector)</h5>
+                  <small class="text-secondary">التحقق من جاهزية واتصال كافة جداول النظام الأساسية في Supabase.</small>
+                </div>
+                <div class="d-flex gap-2">
+                  <button type="button" class="btn btn-sm btn-outline-secondary" onclick="window.copyMigrationSql()">
+                    <i class="fas fa-copy me-1"></i> نسخ كود الـ SQL
+                  </button>
+                  <button type="button" class="btn btn-sm btn-primary" onclick="window.runDatabaseInspector()">
+                    <i class="fas fa-search me-1"></i> فحص الجداول الآن
+                  </button>
+                </div>
+              </div>
+              <div class="card-body p-3" id="db-inspector-container">
+                <!-- Loaded dynamically -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 11. GLOBAL MASTER PRODUCTS / BARCODES CATALOG -->
+      <div class="tab-pane fade" id="section-master-catalog">
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+          <div>
+            <h3 class="fw-bold mb-0">كتالوج المنتجات وقاعدة بيانات الباركود العالمية</h3>
+            <small class="text-secondary">قاعدة بيانات سحابية موحدة تسهل على المتاجر الجديدة إدخال البضائع بمجرد مسح الباركود.</small>
+          </div>
+          <div class="d-flex gap-2 flex-wrap">
+            <input type="file" id="input-import-master-csv" accept=".csv" class="d-none" onchange="window.handleMasterCsvFileSelected(event)">
+            <button class="btn btn-outline-primary btn-sm d-flex align-items-center gap-1" onclick="document.getElementById('input-import-master-csv').click()">
+              <i class="fas fa-file-import"></i> استيراد ملف CSV
+            </button>
+            <button class="btn btn-outline-success btn-sm d-flex align-items-center gap-1" onclick="window.exportMasterProductsCsv()">
+              <i class="fas fa-file-excel"></i> تصدير الكتالوج
+            </button>
+            <button class="btn btn-primary btn-sm d-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#modal-create-master-product" onclick="window.prepareNewMasterProductModal()">
+              <i class="fas fa-plus"></i> إضافة منتج للكتالوج
+            </button>
+          </div>
+        </div>
+
+        <div class="card shadow-sm">
+          <div class="card-header bg-white py-3">
+            <div class="row g-2 align-items-center">
+              <div class="col-md-6">
+                <div class="input-group input-group-sm">
+                  <span class="input-group-text bg-light"><i class="fas fa-search"></i></span>
+                  <input type="text" id="search-master-products" class="form-control" placeholder="ابحث بالباركود، اسم المنتج، الماركة، أو التصنيف..." oninput="window.filterMasterProducts()">
+                </div>
+              </div>
+              <div class="col-md-3">
+                <select id="filter-master-category" class="form-select form-select-sm" onchange="window.filterMasterProducts()">
+                  <option value="">جميع التصنيفات (الكل)</option>
+                  <option value="ألبان وأجبان">ألبان وأجبان</option>
+                  <option value="مشروبات غازية">مشروبات غازية</option>
+                  <option value="مواد تموينية">مواد تموينية</option>
+                  <option value="سناكات ومقرمشات">سناكات ومقرمشات</option>
+                  <option value="منظفات وعناية">منظفات وعناية</option>
+                  <option value="زيوت ودهون">زيوت ودهون</option>
+                </select>
+              </div>
+              <div class="col-md-3 text-end">
+                <span class="badge bg-light text-dark border p-2 w-100" id="master-products-count-badge">المنتجات العامة: 0</span>
+              </div>
+            </div>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover table-striped align-middle mb-0 text-center">
+                <thead class="table-light">
+                  <tr>
+                    <th>#</th>
+                    <th>الباركود الدولي</th>
+                    <th>اسم المنتج والماركة</th>
+                    <th>التصنيف</th>
+                    <th>الوحدة</th>
+                    <th>السعر المقترح</th>
+                    <th>الإجراءات</th>
+                  </tr>
+                </thead>
+                <tbody id="master-products-table-body">
+                  <!-- Dynamic Content -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+  </div>
+</div>
+
+<!-- Modal: Create Store -->
+<div class="modal fade" id="modal-create-store" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <form id="create-store-form">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold"><i class="fas fa-store me-2 text-primary"></i>إضافة محل جديد (Tenant)</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+
+          <!-- Store Info -->
+          <div class="mb-3">
+            <label class="form-label fw-bold">اسم المحل <span class="text-danger">*</span></label>
+            <input type="text" id="store-name" class="form-control" placeholder="مثال: سوبرماركت النخبة" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-bold">نوع النشاط</label>
+            <input type="text" id="store-type" class="form-control" placeholder="بقالة، ملابس، إلكترونيات...">
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-bold">العملة الأساسية</label>
+            <select id="store-currency" class="form-select">
+              <option value="ILS">₪ شيكل إسرائيلي (ILS)</option>
+              <option value="USD">$ دولار أمريكي (USD)</option>
+              <option value="JOD">د.أ دينار أردني (JOD)</option>
+              <option value="SAR">ريال سعودي (SAR)</option>
+              <option value="AED">درهم إماراتي (AED)</option>
+            </select>
+          </div>
+
+          <!-- Initial Plan Selection -->
+          <div class="row g-2 mb-3">
+            <div class="col-8">
+              <label class="form-label fw-bold">باقة الاشتراك المبدئية</label>
+              <select id="store-initial-plan" class="form-select">
+                <option value="">بدون اشتراك حالياً (يدوي لاحقاً)</option>
+              </select>
+            </div>
+            <div class="col-4">
+              <label class="form-label fw-bold">المدة (أيام)</label>
+              <input type="number" id="store-initial-duration" class="form-control" value="30" min="1">
+            </div>
+          </div>
+
+          <hr class="my-3">
+
+          <!-- Owner Mode Toggle -->
+          <div class="mb-3">
+            <label class="form-label fw-bold">مالك المحل <span class="text-danger">*</span></label>
+            <div class="btn-group w-100 mb-3" role="group">
+              <input type="radio" class="btn-check" name="owner-mode" id="mode-existing" value="existing" checked>
+              <label class="btn btn-outline-primary" for="mode-existing">
+                <i class="fas fa-user-check me-1"></i> اختر مستخدماً موجوداً
+              </label>
+              <input type="radio" class="btn-check" name="owner-mode" id="mode-new" value="new">
+              <label class="btn btn-outline-success" for="mode-new">
+                <i class="fas fa-user-plus me-1"></i> أنشئ مستخدماً جديداً
+              </label>
+            </div>
+
+            <!-- Existing User Select -->
+            <div id="owner-existing-section">
+              <select id="store-owner-id" class="form-select">
+                <!-- Loaded dynamically -->
+              </select>
+              <small class="text-muted mt-1 d-block">اختر من قائمة المستخدمين المسجلين في المنصة</small>
+            </div>
+
+            <!-- New User Form -->
+            <div id="owner-new-section" style="display:none;">
+              <div class="card border-success border-opacity-50 bg-success bg-opacity-10 rounded-3 p-3">
+                <div class="mb-3">
+                  <label class="form-label small fw-bold">الاسم الكامل <span class="text-danger">*</span></label>
+                  <input type="text" id="new-owner-name" class="form-control form-control-sm" placeholder="مثال: أحمد محمد">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label small fw-bold">البريد الإلكتروني <span class="text-danger">*</span></label>
+                  <input type="email" id="new-owner-email" class="form-control form-control-sm" placeholder="example@email.com">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label small fw-bold">رقم الهاتف</label>
+                  <input type="text" id="new-owner-phone" class="form-control form-control-sm" placeholder="اختياري">
+                </div>
+                <div class="mb-0">
+                  <label class="form-label small fw-bold">كلمة المرور الابتدائية <span class="text-danger">*</span></label>
+                  <div class="input-group input-group-sm">
+                    <input type="text" id="new-owner-password" class="form-control" value="Aa@123456" placeholder="كلمة مرور مؤقتة">
+                    <button type="button" class="btn btn-outline-secondary" onclick="document.getElementById('new-owner-password').value = Math.random().toString(36).slice(-8) + 'A@1'">
+                      <i class="fas fa-random"></i>
+                    </button>
+                  </div>
+                  <small class="text-muted">سيتمكن المالك من تغييرها عند أول دخول</small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+          <button type="submit" class="btn btn-primary fw-bold" id="btn-save-create-store">
+            <i class="fas fa-save me-1"></i> حفظ وإنشاء
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Edit Store Basic Information -->
+<div class="modal fade" id="modal-edit-store" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form id="form-edit-store">
+        <input type="hidden" id="edit-store-id">
+        <div class="modal-header bg-light">
+          <h5 class="modal-title fw-bold"><i class="fas fa-edit me-2 text-warning"></i>تعديل بيانات المتجر الأساسية</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="mb-3">
+            <label class="form-label fw-bold">اسم المحل / المتجر <span class="text-danger">*</span></label>
+            <input type="text" id="edit-store-name" class="form-control" required placeholder="مثال: سوبرماركت النخبة">
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-bold">نوع النشاط التجاري</label>
+            <input type="text" id="edit-store-type" class="form-control" placeholder="بقالة، صيدلية، مطعم، تجزئة...">
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label fw-bold">رقم هاتف المتجر</label>
+              <input type="text" id="edit-store-phone" class="form-control" placeholder="مثال: 0599000000" dir="ltr">
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-bold">العملة الأساسية</label>
+              <select id="edit-store-currency" class="form-select">
+                <option value="ILS">شيكل (ILS ₪)</option>
+                <option value="USD">دولار (USD $)</option>
+                <option value="JOD">دينار (JOD)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer bg-light">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+          <button type="submit" class="btn btn-warning fw-bold text-dark" id="btn-submit-edit-store">
+            <i class="fas fa-save me-1"></i> حفظ التعديلات
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- Modal: Audit Details -->
+<div class="modal fade" id="modal-audit-details" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold">تفاصيل حركة التدقيق: <span id="modal-audit-action" class="badge bg-primary"></span></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row">
+          <div class="col-md-6">
+            <h6>القيم السابقة (Old Values):</h6>
+            <pre id="modal-audit-old" class="bg-light p-3 rounded" style="max-height: 250px;"></pre>
+          </div>
+          <div class="col-md-6">
+            <h6>القيم الجديدة (New Values):</h6>
+            <pre id="modal-audit-new" class="bg-light p-3 rounded" style="max-height: 250px;"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Create / Edit Plan -->
+<div class="modal fade" id="modal-create-plan" tabindex="-1">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable" style="margin-top: 1.5rem; margin-bottom: 1.5rem;">
+    <div class="modal-content">
+      <form id="create-plan-form">
+        <input type="hidden" id="plan-id" value="">
+        <div class="modal-header bg-light">
+          <h5 class="modal-title fw-bold" id="modal-plan-title"><i class="fas fa-layer-group text-primary me-2"></i>إضافة باقة جديدة</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4" style="max-height: 75vh; overflow-y: auto;">
+
+          <!-- Plan Modal Navigation Tabs -->
+          <ul class="nav nav-pills mb-4 nav-justified bg-light p-1 rounded border">
+            <li class="nav-item">
+              <button type="button" class="nav-link active fw-bold py-2" data-bs-toggle="pill" data-bs-target="#plan-tab-general">
+                <i class="fas fa-info-circle me-1"></i> البيانات الأساسية والأسعار
+              </button>
+            </li>
+            <li class="nav-item">
+              <button type="button" class="nav-link fw-bold py-2" data-bs-toggle="pill" data-bs-target="#plan-tab-features">
+                <i class="fas fa-check-double me-1"></i> مصفوفة الميزات والعمليات المتاحة (<span id="selected-features-count">0</span> محددة)
+              </button>
+            </li>
+          </ul>
+
+          <div class="tab-content">
+            <!-- Tab 1: General & Pricing -->
+            <div class="tab-pane fade show active" id="plan-tab-general">
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label fw-bold">اسم الباقة *</label>
+                  <input type="text" id="plan-name" class="form-control" placeholder="مثال: الباقة الاحترافية (Pro)" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-bold">رمز الباقة (Code) *</label>
+                  <input type="text" id="plan-code" class="form-control" placeholder="pro, basic, enterprise" required>
+                  <small class="text-secondary">رمز فريد باللغة الإنجليزية للأغراض البرمجية</small>
+                </div>
+                <div class="col-12">
+                  <label class="form-label fw-bold">وصف الباقة</label>
+                  <input type="text" id="plan-description" class="form-control" placeholder="وصف موجز للميزات والفئة المستهدفة من التجار">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-bold">سعر الباقة الإجمالي (شيكل ₪) *</label>
+                  <div class="input-group">
+                    <span class="input-group-text">₪</span>
+                    <input type="number" step="0.01" min="0" id="plan-price" class="form-control" value="0.00" required>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-bold">مدة الباقة (بالأيام) *</label>
+                  <div class="input-group">
+                    <input type="number" min="1" id="plan-duration-days" class="form-control" value="30" required>
+                    <span class="input-group-text">يوم</span>
+                  </div>
+                </div>
+                <!-- Resource and Capacity Limits Section -->
+                <div class="col-12">
+                  <div class="card border border-primary-subtle bg-light-subtle shadow-none mb-2">
+                    <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center flex-wrap gap-1">
+                      <span class="fw-bold text-dark"><i class="fas fa-sliders-h text-primary me-1"></i> حدود وسعة الموارد للباقة (Resource Limits)</span>
+                      <span class="badge bg-light text-secondary border small"><i class="fas fa-info-circle me-1"></i>(0 أو 999999 = غير محدود)</span>
+                    </div>
+                    <div class="card-body p-3">
+                      <div class="row g-3">
+                        <div class="col-md-3">
+                          <label class="form-label small fw-bold"><i class="fas fa-store text-primary me-1"></i> الفروع / المتاجر</label>
+                          <input type="number" min="1" id="plan-max-stores" class="form-control form-control-sm" value="1" required>
+                        </div>
+                        <div class="col-md-3">
+                          <label class="form-label small fw-bold"><i class="fas fa-users text-primary me-1"></i> الموظفين / متجر</label>
+                          <input type="number" min="1" id="plan-max-employees" class="form-control form-control-sm" value="5" required>
+                        </div>
+                        <div class="col-md-3">
+                          <label class="form-label small fw-bold text-primary"><i class="fas fa-mobile-alt me-1"></i> أجهزة الجوال</label>
+                          <div class="input-group input-group-sm">
+                            <input type="number" min="1" max="9999" id="plan-max-devices" class="form-control fw-bold" value="1" required>
+                            <span class="input-group-text">جهاز</span>
+                          </div>
+                        </div>
+                        <div class="col-md-3">
+                          <label class="form-label small fw-bold"><i class="fas fa-boxes text-success me-1"></i> حد المنتجات</label>
+                          <input type="number" min="1" id="plan-max-products" class="form-control form-control-sm" value="1000" required>
+                        </div>
+                        <div class="col-md-4">
+                          <label class="form-label small fw-bold"><i class="fas fa-user-friends text-info me-1"></i> حد العملاء المسموح به</label>
+                          <div class="input-group input-group-sm">
+                            <input type="number" min="0" id="plan-max-customers" class="form-control form-control-sm" value="500" required>
+                            <span class="input-group-text">عميل</span>
+                          </div>
+                        </div>
+                        <div class="col-md-4">
+                          <label class="form-label small fw-bold"><i class="fas fa-truck text-warning me-1"></i> حد الموردين المسموح به</label>
+                          <div class="input-group input-group-sm">
+                            <input type="number" min="0" id="plan-max-suppliers" class="form-control form-control-sm" value="100" required>
+                            <span class="input-group-text">مورد</span>
+                          </div>
+                        </div>
+                        <div class="col-md-4">
+                          <label class="form-label small fw-bold"><i class="fas fa-file-invoice text-danger me-1"></i> حد الفواتير المسموح به</label>
+                          <div class="input-group input-group-sm">
+                            <input type="number" min="0" id="plan-max-invoices" class="form-control form-control-sm" value="1000" required>
+                            <span class="input-group-text">فاتورة</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12">
+                  <label class="form-label fw-bold">نقاط وملاحظات بارزة تظهر في كرت الباقة</label>
+                  <textarea id="plan-features-highlights" class="form-control" rows="3" placeholder="نقطة بيع POS سريعة&#10;إدارة المخزون والباركود&#10;تقارير أرباح متقدمة COGS"></textarea>
+                  <small class="text-secondary">اكتب كل نقطة تسويقية في سطر مستقل</small>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-check form-switch mt-2 p-3 bg-light rounded border">
+                    <input class="form-check-input ms-0 me-2" type="checkbox" id="plan-is-popular">
+                    <label class="form-check-label fw-bold text-dark" for="plan-is-popular">
+                      <i class="fas fa-crown text-warning me-1"></i> تمييز كـ (الأكثر طلباً / Popular)
+                    </label>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-check form-switch mt-2 p-3 bg-light rounded border">
+                    <input class="form-check-input ms-0 me-2" type="checkbox" id="plan-is-active" checked>
+                    <label class="form-check-label fw-bold text-dark" for="plan-is-active">
+                      <i class="fas fa-check-circle text-success me-1"></i> تفعيل الباقة وإتاحتها للاشتراك
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 2: Interactive Feature Matrix -->
+            <div class="tab-pane fade" id="plan-tab-features">
+              <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2 bg-light p-2 rounded border">
+                <span class="text-secondary small fw-bold"><i class="fas fa-magic text-primary me-1"></i> قوالب جاهزة سريعة:</span>
+                <div class="btn-group btn-group-sm">
+                  <button type="button" class="btn btn-outline-secondary" onclick="window.applyPlanPreset('basic')">باقة أساسية Basic</button>
+                  <button type="button" class="btn btn-outline-primary" onclick="window.applyPlanPreset('pro')">باقة متقدمة Pro</button>
+                  <button type="button" class="btn btn-outline-dark" onclick="window.applyPlanPreset('enterprise')">باقة مؤسسات Enterprise</button>
+                </div>
+                <div class="btn-group btn-group-sm">
+                  <button type="button" class="btn btn-sm btn-outline-success" onclick="window.toggleAllFeatures(true)">تحديد الكل</button>
+                  <button type="button" class="btn btn-sm btn-outline-danger" onclick="window.toggleAllFeatures(false)">إلغاء التحديد</button>
+                </div>
+              </div>
+
+              <!-- Feature Groups Grid -->
+              <div class="row g-3" id="feature-matrix-container">
+                <!-- Group 1: POS & Sales -->
+                <div class="col-md-6">
+                  <div class="card h-100 border-primary border-opacity-25 shadow-sm">
+                    <div class="card-header bg-primary bg-opacity-10 py-2 d-flex justify-content-between align-items-center">
+                      <span class="fw-bold text-primary"><i class="fas fa-cash-register me-1"></i> 1. نقاط البيع والمبيعات (POS)</span>
+                      <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" onclick="window.toggleGroupFeatures('grp-pos')">تبديل</button>
+                    </div>
+                    <div class="card-body p-3 grp-pos">
+                      <div class="form-check form-switch mb-2">
+                        <input class="form-check-input feature-cb" type="checkbox" id="feat_pos_core" value="pos_core" checked>
+                        <label class="form-check-label fw-bold" for="feat_pos_core">البيع الأساسي والفواتير السريعة (كاش / شبكة)</label>
+                      </div>
+                      <div class="form-check form-switch mb-2">
+                        <input class="form-check-input feature-cb" type="checkbox" id="feat_pos_discounts" value="pos_discounts">
+                        <label class="form-check-label" for="feat_pos_discounts">تطبيق الخصومات اليدوية والكوبونات</label>
+                      </div>
+                      <div class="form-check form-switch mb-2">
+                        <input class="form-check-input feature-cb" type="checkbox" id="feat_pos_returns" value="pos_returns">
+                        <label class="form-check-label" for="feat_pos_returns">مرتجع المبيعات وإلغاء الفواتير (Refunds)</label>
+                      </div>
+                      <div class="form-check form-switch mb-2">
+                        <input class="form-check-input feature-cb" type="checkbox" id="feat_pos_hold_receipts" value="pos_hold_receipts">
+                        <label class="form-check-label" for="feat_pos_hold_receipts">تعليق الفواتير وقوائم الانتظار (Hold Receipts)</label>
+                      </div>
+                      <div class="form-check form-switch">
+                        <input class="form-check-input feature-cb" type="checkbox" id="feat_pos_offline_mode" value="pos_offline_mode">
+                        <label class="form-check-label" for="feat_pos_offline_mode">البيع بدون إنترنت والمزامنة التلقائية (Offline Mode)</label>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Group 2: Inventory & Products -->
+                <div class="col-md-6">
+                  <div class="card h-100 border-success border-opacity-25 shadow-sm">
+                    <div class="card-header bg-success bg-opacity-10 py-2 d-flex justify-content-between align-items-center">
+                      <span class="fw-bold text-success"><i class="fas fa-boxes me-1"></i> 2. المخزون والمنتجات (Inventory)</span>
+                      <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" onclick="window.toggleGroupFeatures('grp-inventory')">تبديل</button>
+                    </div>
+                    <div class="card-body p-3 grp-inventory">
+                      <div class="form-check form-switch mb-2">
+                        <input class="form-check-input feature-cb" type="checkbox" id="feat_inventory_basic" value="inventory_basic" checked>
+                        <label class="form-check-label fw-bold" for="feat_inventory_basic">المنتجات البسيطة والباركود والتصنيفات</label>
+                      </div>
+                      <div class="form-check form-switch mb-2">
+                        <input class="form-check-input feature-cb" type="checkbox" id="feat_inventory_variants" value="inventory_variants">
+                        <label class="form-check-label" for="feat_inventory_variants">متغيرات المنتجات (المقاسات، الألوان، النكهات)</label>
+                      </div>
+                      <div class="form-check form-switch mb-2">
+                        <input class="form-check-input feature-cb" type="checkbox" id="feat_inventory_multi_units" value="inventory_multi_units">
+                        <label class="form-check-label" for="feat_inventory_multi_units">تعدد وحدات القياس (حبة، باكت، كرتونة)</label>
+                      </div>
+                      <div class="form-check form-switch mb-2">
+                        <input class="form-check-input feature-cb" type="checkbox" id="feat_inventory_batch_expiry" value="inventory_batch_expiry">
+                        <label class="form-check-label" for="feat_inventory_batch_expiry">تتبع تواريخ الانتهاء والتشغيلة (Expiry & Batch)</label>
+                      </div>
+                      <div class="form-check form-switch mb-2">
+                        <input class="form-check-input feature-cb" type="checkbox" id="feat_inventory_low_stock_alerts" value="inventory_low_stock_alerts">
+                        <label class="form-check-label" for="feat_inventory_low_stock_alerts">تنبيهات انخفاض المخزون والحد الأدنى</label>
+                      </div>
+                      <div class="form-check form-switch mb-2">
+                        <input class="form-check-input feature-cb" type="checkbox" id="feat_inventory_transfers" value="inventory_transfers">
+                        <label class="form-check-label" for="feat_inventory_transfers">التحويل بين المستودعات والفروع</label>
+                      </div>
+                      <div class="form-check form-switch">
+                        <input class="form-check-input feature-cb" type="checkbox" id="feat_inventory_stocktaking" value="inventory_stocktaking">
+                        <label class="form-check-label" for="feat_inventory_stocktaking">الجرد الفعلي والتسويات الجردية (Stocktaking)</label>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Group 3: Customers & Debt CRM -->
+                <div class="col-md-6">
+                  <div class="card h-100 border-info border-opacity-25 shadow-sm">
+                    <div class="card-header bg-info bg-opacity-10 py-2 d-flex justify-content-between align-items-center">
+                      <span class="fw-bold text-info"><i class="fas fa-users me-1"></i> 3. العملاء والآجل والديون (Customers)</span>
+                      <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" onclick="window.toggleGroupFeatures('grp-customers')">تبديل</button>
+                    </div>
+                    <div class="card-body p-3 grp-customers">
+                      <div class="form-check form-switch mb-2">
+                        <input class="form-check-input feature-cb" type="checkbox" id="feat_customers_basic" value="customers_basic">
+                        <label class="form-check-label fw-bold" for="feat_customers_basic">دليل العملاء وسجل المعاملات</label>
+                      </div>
+                      <div class="form-check form-switch mb-2">
+                        <input class="form-check-input feature-cb" type="checkbox" id="feat_customers_credit_debts" value="customers_credit_debts">
+                        <label class="form-check-label" for="feat_customers_credit_debts">البيع الآجل وسقف الديون وسندات القبض وكشف الحساب</label>
+                      </div>
+                      <div class="form-check form-switch">
+                        <input class="form-check-input feature-cb" type="checkbox" id="feat_customers_loyalty_points" value="customers_loyalty_points">
+                        <label class="form-check-label" for="feat_customers_loyalty_points">نظام نقاط الولاء والمكافآت (Loyalty Points)</label>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Group 4: Suppliers & Purchasing -->
+                <div class="col-md-6">
+                  <div class="card h-100 border-warning border-opacity-25 shadow-sm">
+                    <div class="card-header bg-warning bg-opacity-10 py-2 d-flex justify-content-between align-items-center">
+                      <span class="fw-bold text-dark"><i class="fas fa-truck-loading me-1"></i> 4. الموردين والمشتريات (Suppliers)</span>
+                      <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" onclick="window.toggleGroupFeatures('grp-suppliers')">تبديل</button>
+                    </div>
+                    <div class="card-body p-3 grp-suppliers">
+                      <div class="form-check form-switch mb-2">
+                        <input class="form-check-input feature-cb" type="checkbox" id="feat_suppliers_purchases" value="suppliers_purchases">
+                        <label class="form-check-label fw-bold" for="feat_suppliers_purchases">فواتير الشراء وإدخال المخزون</label>
+                      </div>
+                      <div class="form-check form-switch mb-2">
+                        <input class="form-check-input feature-cb" type="checkbox" id="feat_suppliers_mwa_cost" value="suppliers_mwa_cost">
+                        <label class="form-check-label" for="feat_suppliers_mwa_cost">حساب تكلفة المخزون بدقة (MWA Costing)</label>
+                      </div>
+                      <div class="form-check form-switch">
+                        <input class="form-check-input feature-cb" type="checkbox" id="feat_suppliers_credit_debts" value="suppliers_credit_debts">
+                        <label class="form-check-label" for="feat_suppliers_credit_debts">آجل الموردين وسندات الصرف وكشف حساب المورد</label>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Group 5: Cash Shifts & Expenses -->
+                <div class="col-md-6">
+                  <div class="card h-100 border-secondary border-opacity-25 shadow-sm">
+                    <div class="card-header bg-secondary bg-opacity-10 py-2 d-flex justify-content-between align-items-center">
+                      <span class="fw-bold text-secondary"><i class="fas fa-wallet me-1"></i> 5. الخزينة والورديات والمصاريف</span>
+                      <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" onclick="window.toggleGroupFeatures('grp-cash')">تبديل</button>
+                    </div>
+                    <div class="card-body p-3 grp-cash">
+                      <div class="form-check form-switch mb-2">
+                        <input class="form-check-input feature-cb" type="checkbox" id="feat_expenses_tracking" value="expenses_tracking">
+                        <label class="form-check-label fw-bold" for="feat_expenses_tracking">تسجيل وتصنيف المصاريف اليومية والتشغيلية</label>
+                      </div>
+                      <div class="form-check form-switch">
+                        <input class="form-check-input feature-cb" type="checkbox" id="feat_cash_shifts_management" value="cash_shifts_management">
+                        <label class="form-check-label" for="feat_cash_shifts_management">ورديات الكاشير وإغلاق الصندوق والتسوية النقدية</label>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Group 6: Financial Reports & Analytics -->
+                <div class="col-md-6">
+                  <div class="card h-100 border-danger border-opacity-25 shadow-sm">
+                    <div class="card-header bg-danger bg-opacity-10 py-2 d-flex justify-content-between align-items-center">
+                      <span class="fw-bold text-danger"><i class="fas fa-chart-pie me-1"></i> 6. التقارير والتحليلات المالية</span>
+                      <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" onclick="window.toggleGroupFeatures('grp-reports')">تبديل</button>
+                    </div>
+                    <div class="card-body p-3 grp-reports">
+                      <div class="form-check form-switch mb-2">
+                        <input class="form-check-input feature-cb" type="checkbox" id="feat_reports_daily_sales" value="reports_daily_sales">
+                        <label class="form-check-label fw-bold" for="feat_reports_daily_sales">تقارير المبيعات اليومية والشهرية الأساسية</label>
+                      </div>
+                      <div class="form-check form-switch mb-2">
+                        <input class="form-check-input feature-cb" type="checkbox" id="feat_reports_cogs_profit" value="reports_cogs_profit">
+                        <label class="form-check-label" for="feat_reports_cogs_profit">تقارير الأرباح وهوامش الربح و COGS</label>
+                      </div>
+                      <div class="form-check form-switch mb-2">
+                        <input class="form-check-input feature-cb" type="checkbox" id="feat_reports_vat_tax" value="reports_vat_tax">
+                        <label class="form-check-label" for="feat_reports_vat_tax">التقرير الضريبي المعتمد (VAT Tax Report)</label>
+                      </div>
+                      <div class="form-check form-switch">
+                        <input class="form-check-input feature-cb" type="checkbox" id="feat_reports_export" value="reports_export">
+                        <label class="form-check-label" for="feat_reports_export">تصدير التقارير إلى ملفات Excel و PDF</label>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Group 7: Multi-Branch, HR & Integrations -->
+                <div class="col-12">
+                  <div class="card border-dark border-opacity-25 shadow-sm">
+                    <div class="card-header bg-dark text-white py-2 d-flex justify-content-between align-items-center">
+                      <span class="fw-bold"><i class="fas fa-network-wired me-1"></i> 7. الفروع المتقدمة، إدارة الصلاحيات، والربط الذكي</span>
+                      <button type="button" class="btn btn-link btn-sm p-0 text-white text-decoration-none" onclick="window.toggleGroupFeatures('grp-advanced')">تبديل</button>
+                    </div>
+                    <div class="card-body p-3 grp-advanced">
+                      <div class="row g-3">
+                        <div class="col-md-5">
+                          <div class="form-check form-switch mb-2">
+                            <input class="form-check-input feature-cb" type="checkbox" id="feat_multi_branches" value="multi_branches" onchange="window.onMultiBranchToggle(this)">
+                            <label class="form-check-label fw-bold" for="feat_multi_branches">فروع متعددة بنفس الحساب (Multi-Branch)</label>
+                          </div>
+                          <!-- Branch Limit Specific Selector -->
+                          <div class="mb-2 p-2 bg-light rounded border border-primary border-opacity-25" id="branches-limit-box" style="display: none;">
+                            <label class="form-label small fw-bold text-primary mb-1 d-flex align-items-center justify-content-between">
+                              <span><i class="fas fa-code-branch me-1"></i> الحد الأقصى لعدد الفروع المسموح بها:</span>
+                              <span class="badge bg-primary text-white" id="branches-limit-badge">3 فروع</span>
+                            </label>
+                            <div class="input-group input-group-sm">
+                              <span class="input-group-text"><i class="fas fa-store"></i></span>
+                              <input type="number" min="2" id="feat-branches-limit-input" class="form-control" value="3" placeholder="أدخل عدد الفروع">
+                              <span class="input-group-text">فرع</span>
+                            </div>
+                            <small class="text-muted d-block mt-1" style="font-size: 0.75rem;">(يحدد عدد الفروع المتاحة لصاحب المتجر)</small>
+                          </div>
+                          <div class="form-check form-switch">
+                            <input class="form-check-input feature-cb" type="checkbox" id="feat_staff_custom_roles" value="staff_custom_roles">
+                            <label class="form-check-label" for="feat_staff_custom_roles">تخصيص دقيق لصلاحيات الموظفين والأدوار</label>
+                          </div>
+                        </div>
+                        <div class="col-md-4">
+                          <div class="form-check form-switch mb-2">
+                            <input class="form-check-input feature-cb" type="checkbox" id="feat_audit_trail_logs" value="audit_trail_logs">
+                            <label class="form-check-label fw-bold" for="feat_audit_trail_logs">سجل التدقيق وتتبع العمليات الحساسة (Audit Logs)</label>
+                          </div>
+                          <div class="form-check form-switch">
+                            <input class="form-check-input feature-cb" type="checkbox" id="feat_zatca_e_invoicing" value="zatca_e_invoicing">
+                            <label class="form-check-label" for="feat_zatca_e_invoicing">الفاتورة الإلكترونية والباركود السريع (QR Code)</label>
+                          </div>
+                        </div>
+                        <div class="col-md-3">
+                          <div class="form-check form-switch mb-2">
+                            <input class="form-check-input feature-cb" type="checkbox" id="feat_whatsapp_receipts" value="whatsapp_receipts">
+                            <label class="form-check-label fw-bold" for="feat_whatsapp_receipts">إرسال الفواتير للعملاء عبر واتساب</label>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <div class="modal-footer bg-light">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+          <button type="submit" class="btn btn-primary px-4 fw-bold" id="btn-save-plan">
+            <i class="fas fa-save me-1"></i> حفظ وتحديث الباقة
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Manage Store Subscription -->
+<div class="modal fade" id="modal-manage-subscription" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <form id="manage-subscription-form">
+        <input type="hidden" id="sub-store-id" value="">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold"><i class="fas fa-edit text-warning me-2"></i>إدارة وتعديل اشتراك المحل</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="alert alert-light border mb-3">
+            <div class="fw-bold fs-6" id="sub-modal-store-name">اسم المحل</div>
+            <small class="text-secondary" id="sub-modal-store-owner">المالك</small>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">الباقة المشترك بها *</label>
+            <select id="sub-modal-plan-id" class="form-select" required>
+              <!-- Loaded dynamically -->
+            </select>
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-md-6">
+              <label class="form-label">حالة الاشتراك *</label>
+              <select id="sub-modal-status" class="form-select" required>
+                <option value="active">نشط (Active)</option>
+                <option value="trialing">فترة تجريبية (Trialing)</option>
+                <option value="past_due">متأخر الدفع (Past Due)</option>
+                <option value="expired">منتهي (Expired)</option>
+                <option value="canceled">ملغي (Canceled)</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">دورة الفوترة</label>
+              <select id="sub-modal-cycle" class="form-select">
+                <option value="monthly">شهري (Monthly)</option>
+                <option value="yearly">سنوي (Yearly)</option>
+                <option value="lifetime">مدى الحياة (Lifetime)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-12">
+              <label class="form-label fw-bold"><i class="fas fa-calendar-alt text-primary me-1"></i> تاريخ انتهاء الاشتراك *</label>
+              <input type="date" id="sub-modal-expires-at" class="form-control" required>
+            </div>
+          </div>
+
+          <!-- Custom Limits Override Box -->
+          <div class="card border border-info-subtle bg-white shadow-none mb-3">
+            <div class="card-header bg-light py-2 d-flex justify-content-between align-items-center flex-wrap gap-1">
+              <span class="small fw-bold text-dark"><i class="fas fa-user-shield text-info me-1"></i> تخصيص حدود استثنائية لهذا المتجر (Custom Overrides)</span>
+              <span class="badge bg-light text-muted border" style="font-size: 0.72rem;">اترك الحقل فارغاً لاعتماد الباقة</span>
+            </div>
+            <div class="card-body p-2">
+              <div class="row g-2">
+                <div class="col-6 col-md-4">
+                  <label class="form-label small mb-1 fw-bold text-primary"><i class="fas fa-mobile-alt me-1"></i> الجوالات</label>
+                  <input type="number" min="1" max="999" id="sub-modal-custom-devices" class="form-control form-control-sm" placeholder="افتراضي الباقة">
+                </div>
+                <div class="col-6 col-md-4">
+                  <label class="form-label small mb-1 fw-bold text-success"><i class="fas fa-boxes me-1"></i> المنتجات</label>
+                  <input type="number" min="1" id="sub-modal-custom-products" class="form-control form-control-sm" placeholder="افتراضي الباقة">
+                </div>
+                <div class="col-6 col-md-4">
+                  <label class="form-label small mb-1 fw-bold text-info"><i class="fas fa-user-friends me-1"></i> العملاء</label>
+                  <input type="number" min="1" id="sub-modal-custom-customers" class="form-control form-control-sm" placeholder="افتراضي الباقة">
+                </div>
+                <div class="col-6 col-md-6">
+                  <label class="form-label small mb-1 fw-bold text-warning"><i class="fas fa-truck me-1"></i> الموردين</label>
+                  <input type="number" min="1" id="sub-modal-custom-suppliers" class="form-control form-control-sm" placeholder="افتراضي الباقة">
+                </div>
+                <div class="col-12 col-md-6">
+                  <label class="form-label small mb-1 fw-bold text-danger"><i class="fas fa-file-invoice me-1"></i> الفواتير</label>
+                  <input type="number" min="1" id="sub-modal-custom-invoices" class="form-control form-control-sm" placeholder="افتراضي الباقة">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">ملاحظات / سبب التعديل</label>
+            <input type="text" id="sub-modal-notes" class="form-control" placeholder="مثال: تم التجديد يدوياً عبر تحويل بنكي">
+          </div>
+
+          <!-- Active Devices Section in Subscription Modal -->
+          <div class="border rounded p-3 bg-light mt-3">
+            <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+              <div class="d-flex align-items-center gap-2">
+                <i class="fas fa-mobile-alt text-primary fs-5"></i>
+                <h6 class="fw-bold mb-0 text-dark">الجوالات والأجهزة المتصلة حالياً</h6>
+                <span id="sub-modal-devices-badge" class="badge bg-primary rounded-pill">0 جهاز</span>
+              </div>
+              <button type="button" class="btn btn-outline-danger btn-sm" id="btn-disconnect-all-devices" onclick="window.disconnectAllStoreDevices()">
+                <i class="fas fa-door-open me-1"></i> تسجيل خروج الكل
+              </button>
+            </div>
+            <div id="sub-modal-devices-list" class="small">
+              <div class="text-muted text-center py-2">لا توجد أجهزة متصلة حالياً</div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+          <button type="submit" class="btn btn-primary">تحديث الاشتراك</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Create / Manual Invoice -->
+<div class="modal fade" id="modal-create-invoice" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <form id="create-invoice-form">
+        <div class="modal-header bg-light">
+          <h5 class="modal-title fw-bold"><i class="fas fa-receipt text-success me-2"></i>إصدار سند قبض / فاتورة اشتراك يدوية</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label fw-bold">المحل (المستأجر) *</label>
+            <select id="invoice-store-id" class="form-select" required>
+              <!-- Loaded from stores -->
+            </select>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-bold">المبلغ المحصل (شيكل ₪) *</label>
+              <div class="input-group">
+                <span class="input-group-text">₪</span>
+                <input type="number" step="0.01" min="0" id="invoice-amount" class="form-control" placeholder="100.00" required>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold">دورة الفوترة</label>
+              <select id="invoice-cycle" class="form-select">
+                <option value="monthly">شهري (Monthly)</option>
+                <option value="yearly">سنوي (Yearly)</option>
+                <option value="lifetime">مدى الحياة</option>
+              </select>
+            </div>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-bold">طريقة الدفع</label>
+              <select id="invoice-payment-method" class="form-select">
+                <option value="bank_transfer">تحويل بنكي</option>
+                <option value="cash">نقداً (كاش)</option>
+                <option value="card">بطاقة / POS</option>
+                <option value="cheque">شيك</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold">الحالة</label>
+              <select id="invoice-status" class="form-select">
+                <option value="paid">مدفوعة (Paid)</option>
+                <option value="pending">معلقة (Pending)</option>
+              </select>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-bold">تاريخ الدفع</label>
+            <input type="date" id="invoice-paid-at" class="form-control">
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-bold">ملاحظات الفاتورة</label>
+            <input type="text" id="invoice-notes" class="form-control" placeholder="مثال: تم التحويل على الحساب البنكي الرئيسي">
+          </div>
+        </div>
+        <div class="modal-footer bg-light">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+          <button type="submit" class="btn btn-success fw-bold">
+            <i class="fas fa-check-circle me-1"></i> حفظ وإصدار الفاتورة
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Printable Invoice Receipt -->
+<div class="modal fade" id="modal-invoice-receipt" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header bg-light">
+        <h5 class="modal-title fw-bold"><i class="fas fa-file-invoice text-primary me-2"></i>معاينة سند القبض الرسمي</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4" id="printable-receipt-content">
+        <div class="text-center pb-3 border-bottom mb-3">
+          <h4 class="fw-bold text-primary mb-1">منصة SaaS POS السحابية</h4>
+          <small class="text-secondary">سند قبض واشتراك رسمي معتمد</small>
+        </div>
+        <div class="row g-2 small mb-3">
+          <div class="col-6"><strong>رقم الفاتورة:</strong> <span id="receipt-num" class="text-danger fw-bold"></span></div>
+          <div class="col-6 text-end"><strong>التاريخ:</strong> <span id="receipt-date"></span></div>
+          <div class="col-12"><strong>المحل (المستأجر):</strong> <span id="receipt-store" class="fw-bold"></span></div>
+          <div class="col-12"><strong>المالك:</strong> <span id="receipt-owner"></span></div>
+        </div>
+        <div class="table-responsive mb-3">
+          <table class="table table-bordered table-sm text-center align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>البيان</th>
+                <th>الدورة</th>
+                <th>المبلغ</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td id="receipt-desc">تجديد اشتراك منصة POS</td>
+                <td id="receipt-cycle">شهري</td>
+                <td class="fw-bold text-success" id="receipt-amount">₪0.00</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="d-flex justify-content-between align-items-center bg-light p-2 rounded border mb-3">
+          <span><strong>طريقة الدفع:</strong> <span id="receipt-method"></span></span>
+          <span class="badge bg-success" id="receipt-status">مدفوع بالكامل</span>
+        </div>
+        <small class="text-muted d-block text-center">شكراً لاشتراككم معنا في نظام إدارة المتاجر الذكي</small>
+      </div>
+      <div class="modal-footer bg-light">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إغلاق</button>
+        <button type="button" class="btn btn-primary" onclick="window.printInvoiceReceipt()">
+          <i class="fas fa-print me-1"></i> طباعة الإيصال
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Create Broadcast Announcement -->
+<div class="modal fade" id="modal-create-broadcast" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <form id="create-broadcast-form">
+        <div class="modal-header bg-light">
+          <h5 class="modal-title fw-bold"><i class="fas fa-bullhorn text-primary me-2"></i>إنشاء بث إشعار موجه للمتاجر</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label fw-bold">عنوان الإشعار *</label>
+            <input type="text" id="broadcast-title" class="form-control" placeholder="مثال: تحديث جديد للنظام متوفر الآن" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-bold">نص الرسالة *</label>
+            <textarea id="broadcast-message" class="form-control" rows="3" placeholder="اكتب نص الإشعار الذي سيظهر للمستخدمين في التطبيق..." required></textarea>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-bold">نوع الإشعار</label>
+              <select id="broadcast-type" class="form-select">
+                <option value="info">معلومة (Info ℹ️)</option>
+                <option value="success">إشعار نجاح (Success ✅)</option>
+                <option value="warning">تنبيه هام (Warning ⚠️)</option>
+                <option value="danger">عاجل / صيانة (Alert 🚨)</option>
+                <option value="update">تحديث جديد (Update 🚀)</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold">الجمهور المستهدف</label>
+              <select id="broadcast-audience" class="form-select">
+                <option value="all">كافة المتاجر (الجميع)</option>
+                <option value="grocery">البقالات والسوبرماركت</option>
+                <option value="pharmacy">الصيدليات</option>
+                <option value="restaurant">المطاعم والكافيهات</option>
+                <option value="retail">محلات الملابس والتجزئة</option>
+                <option value="pro_plan">مشتركي باقة Pro فقط</option>
+                <option value="basic_plan">مشتركي باقة Basic فقط</option>
+              </select>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-bold">رابط إجراء (اختياري)</label>
+            <input type="url" id="broadcast-action-url" class="form-control" placeholder="https://example.com/whats-new">
+          </div>
+        </div>
+        <div class="modal-footer bg-light">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+          <button type="submit" class="btn btn-primary fw-bold">
+            <i class="fas fa-paper-plane me-1"></i> إرسال وبث الإشعار
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Reply & Update Support Ticket -->
+<div class="modal fade" id="modal-reply-ticket" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <form id="reply-ticket-form">
+        <input type="hidden" id="ticket-id" value="">
+        <div class="modal-header bg-light">
+          <h5 class="modal-title fw-bold"><i class="fas fa-headset text-info me-2"></i>معالجة تذكرة الدعم الفني: <span id="ticket-modal-number"></span></h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="alert alert-light border p-3 mb-3">
+            <div class="d-flex justify-content-between mb-2">
+              <strong id="ticket-modal-subject" class="fs-6 text-primary"></strong>
+              <span id="ticket-modal-priority-badge"></span>
+            </div>
+            <p id="ticket-modal-message" class="mb-2 text-secondary"></p>
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+              <small class="text-muted"><i class="fas fa-store me-1"></i>المحل: <span id="ticket-modal-store"></span> | التاريخ: <span id="ticket-modal-date"></span></small>
+              <a id="ticket-modal-btn-whatsapp" href="#" target="_blank" class="btn btn-sm btn-success d-none">
+                <i class="fab fa-whatsapp me-1"></i> تواصل عبر واتساب
+              </a>
+            </div>
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-bold">حالة التذكرة *</label>
+              <select id="ticket-modal-status" class="form-select" required>
+                <option value="open">مفتوحة (Open)</option>
+                <option value="in_progress">قيد المعالجة (In Progress)</option>
+                <option value="resolved">تم الحل (Resolved)</option>
+                <option value="closed">مغلقة (Closed)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-bold">رد وتوجيهات المشرف (Admin Notes / Reply)</label>
+            <textarea id="ticket-modal-notes" class="form-control" rows="3" placeholder="اكتب رد الدعم الفني أو الملاحظات الداخلية..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer bg-light">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+          <button type="submit" class="btn btn-primary fw-bold">
+            <i class="fas fa-save me-1"></i> حفظ وتحديث التذكرة
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Review & Approve Subscription Request -->
+<div class="modal fade" id="modal-review-sub-request" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header bg-light">
+        <h5 class="modal-title fw-bold">
+          <i class="fas fa-file-invoice-dollar text-primary me-2"></i>مراجعة واعتماد طلب الاشتراك: <span id="req-modal-number" class="text-danger"></span>
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4">
+        <!-- Request Details Grid -->
+        <div class="card bg-light border p-3 mb-3">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <span class="text-secondary small d-block">المحل (المستأجر):</span>
+              <strong id="req-modal-store" class="fs-6 text-dark"></strong>
+            </div>
+            <div class="col-md-6">
+              <span class="text-secondary small d-block">المالك / مقدم الطلب:</span>
+              <div class="d-flex justify-content-between align-items-center">
+                <strong id="req-modal-owner" class="fs-6 text-dark"></strong>
+                <a id="req-modal-btn-whatsapp" href="#" target="_blank" class="btn btn-sm btn-outline-success d-none">
+                  <i class="fab fa-whatsapp me-1"></i> واتساب
+                </a>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <span class="text-secondary small d-block">الباقة المطلوبة:</span>
+              <span id="req-modal-plan" class="badge bg-primary fs-6"></span>
+            </div>
+            <div class="col-md-6">
+              <span class="text-secondary small d-block">دورة الفوترة والمبلغ:</span>
+              <strong id="req-modal-amount" class="fs-5 text-success"></strong>
+              <small id="req-modal-cycle" class="text-muted ms-1"></small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bank Transfer Details -->
+        <div class="card border-warning border-2 p-3 mb-3 bg-white">
+          <h6 class="fw-bold text-warning mb-2"><i class="fas fa-university me-1"></i>بيانات الحوالة والإيداع البنكي:</h6>
+          <div class="row g-2 small">
+            <div class="col-md-6"><strong>رقم الحوالة / المرجع:</strong> <code id="req-modal-ref" class="fs-6"></code></div>
+            <div class="col-md-6"><strong>اسم المحول:</strong> <span id="req-modal-sender"></span></div>
+            <div class="col-md-6"><strong>بنك المحول:</strong> <span id="req-modal-bank"></span></div>
+            <div class="col-md-6"><strong>تاريخ تقديم الطلب:</strong> <span id="req-modal-date"></span></div>
+            <div class="col-12 mt-2">
+              <strong>ملاحظات التاجر:</strong>
+              <p id="req-modal-notes" class="text-secondary mb-0 bg-light p-2 rounded"></p>
+            </div>
+            <div class="col-12 mt-3" id="req-modal-receipt-container" style="display: none;">
+              <strong>إيصال التحويل البنكي المرفق:</strong>
+              <div class="mt-2">
+                <a id="req-modal-receipt-link" href="#" target="_blank" class="btn btn-sm btn-primary shadow-sm">
+                  <i class="fas fa-image me-1"></i> عرض صورة الإيصال
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Admin Notes / Reason -->
+        <div class="mb-3">
+          <label class="form-label fw-bold">ملاحظات المشرف (تظهر في الفاتورة وسجل النظام)</label>
+          <input type="text" id="req-modal-admin-notes" class="form-control" placeholder="مثال: تم التحقق من وصول الحوالة البنكية بنجاح">
+        </div>
+      </div>
+      <div class="modal-footer bg-light d-flex justify-content-between flex-wrap gap-2">
+        <button type="button" class="btn btn-outline-danger" onclick="window.rejectCurrentRequest()">
+          <i class="fas fa-times-circle me-1"></i> رفض الطلب
+        </button>
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إغلاق</button>
+          <button type="button" class="btn btn-success fw-bold px-3 px-sm-4" onclick="window.approveCurrentRequest()">
+            <i class="fas fa-check-circle me-1"></i> قبول وتفعيل الاشتراك
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Create Master Product -->
+<div class="modal fade" id="modal-create-master-product" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form id="form-create-master-product">
+        <div class="modal-header bg-light">
+          <h5 class="modal-title fw-bold"><i class="fas fa-barcode text-primary me-2"></i>إضافة منتج للكتالوج العالمي</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label fw-bold">الباركود الدولي (Barcode) <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <input type="text" id="master-prod-barcode" class="form-control font-monospace" placeholder="مثال: 6291003000012" required dir="ltr">
+              <button class="btn btn-outline-secondary" type="button" onclick="document.getElementById('master-prod-barcode').value = Date.now().toString()">توليد تلقائي</button>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-bold">اسم المنتج الكامل <span class="text-danger">*</span></label>
+            <input type="text" id="master-prod-name" class="form-control" placeholder="مثال: حليب المراعي كامل الدسم 1 لتر" required>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-bold">التصنيف</label>
+              <input type="text" id="master-prod-category" class="form-control" list="master-categories-list" placeholder="مثال: ألبان وأجبان">
+              <datalist id="master-categories-list">
+                <option value="ألبان وأجبان">
+                <option value="مشروبات غازية">
+                <option value="مواد تموينية">
+                <option value="سناكات ومقرمشات">
+                <option value="منظفات وعناية">
+                <option value="زيوت ودهون">
+                <option value="حلويات وشوكولاتة">
+              </datalist>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold">الماركة / العلامة التجارية</label>
+              <input type="text" id="master-prod-brand" class="form-control" placeholder="مثال: المراعي">
+            </div>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-bold">الوحدة الافتراضية</label>
+              <select id="master-prod-unit" class="form-select">
+                <option value="قطعة" selected>قطعة (حبة)</option>
+                <option value="كيس">كيس</option>
+                <option value="علبة">علبة / صندوق</option>
+                <option value="كيلو">كيلو غرام</option>
+                <option value="لتر">لتر</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold">السعر المقترح للمستهلك (₪)</label>
+              <input type="number" step="0.5" id="master-prod-price" class="form-control" value="0.00">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer bg-light">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+          <button type="submit" class="btn btn-primary fw-bold">
+            <i class="fas fa-plus-circle me-1"></i> حفظ في الكتالوج العام
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Store 360 Details & Metrics -->
+<div class="modal fade" id="modal-store-details" tabindex="-1">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header bg-light">
+        <div class="d-flex align-items-center gap-2">
+          <i class="fas fa-store text-primary fs-5"></i>
+          <h5 class="modal-title fw-bold mb-0">لوحة تحكم المتجر الشاملة (Store 360): <span id="store-det-name" class="text-primary"></span></h5>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <!-- Store 360 Tabs Navigation -->
+      <div class="px-4 pt-3 bg-light border-bottom">
+        <ul class="nav nav-tabs border-bottom-0">
+          <li class="nav-item">
+            <a class="nav-link active fw-bold" data-bs-toggle="tab" href="#store-det-tab-overview">
+              <i class="fas fa-info-circle me-1"></i> نظرة عامة والاشتراك
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link fw-bold" data-bs-toggle="tab" href="#store-det-tab-sales">
+              <i class="fas fa-receipt me-1"></i> فواتير المبيعات ونقاط البيع (POS)
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link fw-bold" data-bs-toggle="tab" href="#store-det-tab-staff">
+              <i class="fas fa-users-cog me-1"></i> طاقم الموظفين والكاشيرات
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link fw-bold" data-bs-toggle="tab" href="#store-det-tab-shifts">
+              <i class="fas fa-user-clock me-1"></i> جلسات الكاشير (Shifts)
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link fw-bold" data-bs-toggle="tab" href="#store-det-tab-devices">
+              <i class="fas fa-mobile-alt me-1 text-primary"></i> الجوالات والأجهزة المتصلة
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="modal-body p-3 p-sm-4">
+        <div class="tab-content">
+          <!-- 1. Store Overview & Financials Tab -->
+          <div class="tab-pane fade show active" id="store-det-tab-overview">
+            <!-- Store Overview KPI Row -->
+            <div class="row g-2 g-sm-3 mb-4">
+              <div class="col-6 col-md-3">
+                <div class="p-3 bg-light rounded text-center border h-100">
+                  <small class="text-secondary d-block fw-bold">الباقة الحالية</small>
+                  <span id="store-det-plan-badge" class="badge bg-primary mt-1 text-wrap text-break" style="font-size: 0.82rem; max-width: 100%;">-</span>
+                </div>
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="p-3 bg-light rounded text-center border h-100">
+                  <small class="text-secondary d-block fw-bold">حالة المتجر</small>
+                  <span id="store-det-status-badge" class="badge bg-success fs-6 mt-1">نشط</span>
+                </div>
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="p-3 bg-light rounded text-center border h-100">
+                  <small class="text-secondary d-block fw-bold">المنتجات المسجلة</small>
+                  <h4 id="store-det-products-count" class="fw-bold mb-0 text-dark">0</h4>
+                </div>
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="p-3 bg-light rounded text-center border h-100">
+                  <small class="text-secondary d-block fw-bold">الموظفين والفروع</small>
+                  <h4 id="store-det-employees-count" class="fw-bold mb-0 text-dark">0</h4>
+                </div>
+              </div>
+            </div>
+
+            <!-- Store Resource Quotas & Limits Usage -->
+            <div class="card border border-light-subtle shadow-none mb-3 bg-white">
+              <div class="card-header bg-light py-2 d-flex justify-content-between align-items-center flex-wrap">
+                <span class="fw-bold small text-dark"><i class="fas fa-chart-pie text-primary me-1"></i> استهلاك موارد وسعة الباقة (Resource Usage)</span>
+                <span class="badge bg-light text-muted border small" id="store-det-limits-title">حدود الباقة الحالية</span>
+              </div>
+              <div class="card-body p-3">
+                <div class="row g-2 text-center">
+                  <div class="col-6 col-md-3">
+                    <div class="p-2 border rounded bg-light-subtle">
+                      <small class="text-muted d-block"><i class="fas fa-boxes text-success me-1"></i>المنتجات</small>
+                      <span class="fw-bold fs-6 text-dark" id="store-det-usage-products">0 / 0</span>
+                    </div>
+                  </div>
+                  <div class="col-6 col-md-3">
+                    <div class="p-2 border rounded bg-light-subtle">
+                      <small class="text-muted d-block"><i class="fas fa-file-invoice text-danger me-1"></i>الفواتير</small>
+                      <span class="fw-bold fs-6 text-dark" id="store-det-usage-invoices">0 / 0</span>
+                    </div>
+                  </div>
+                  <div class="col-6 col-md-3">
+                    <div class="p-2 border rounded bg-light-subtle">
+                      <small class="text-muted d-block"><i class="fas fa-user-friends text-info me-1"></i>العملاء</small>
+                      <span class="fw-bold fs-6 text-dark" id="store-det-usage-customers">0 / 0</span>
+                    </div>
+                  </div>
+                  <div class="col-6 col-md-3">
+                    <div class="p-2 border rounded bg-light-subtle">
+                      <small class="text-muted d-block"><i class="fas fa-truck text-warning me-1"></i>الموردين</small>
+                      <span class="fw-bold fs-6 text-dark" id="store-det-usage-suppliers">0 / 0</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Store Sales & Realtime Shift KPI Row -->
+            <div class="row g-2 g-sm-3 mb-3">
+              <div class="col-12 col-md-6">
+                <div class="p-3 bg-light rounded border h-100 d-flex justify-content-between align-items-center">
+                  <div>
+                    <small class="text-secondary d-block fw-bold">إجمالي مبيعات المتجر (GMV)</small>
+                    <h4 id="store-det-sales-gmv" class="fw-bold text-success mb-0">₪0.00</h4>
+                    <small id="store-det-sales-count" class="text-muted">0 فاتورة مبيعات</small>
+                  </div>
+                  <i class="fas fa-cash-register fs-2 text-success opacity-50"></i>
+                </div>
+              </div>
+              <div class="col-12 col-md-6">
+                <div class="p-3 bg-light rounded border h-100 d-flex justify-content-between align-items-center">
+                  <div>
+                    <small class="text-secondary d-block fw-bold">حالة جلسة الكاشير (Shift)</small>
+                    <div id="store-det-shift-status" class="badge bg-secondary fs-6 mt-1">⚪ لا يوجد شفت نشط</div>
+                  </div>
+                  <i class="fas fa-user-clock fs-2 text-primary opacity-50"></i>
+                </div>
+              </div>
+            </div>
+
+            <!-- Details Grid -->
+            <div class="card border p-3 mb-3 bg-white">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold text-secondary mb-0"><i class="fas fa-info-circle me-1"></i>معلومات الحساب والمالك</h6>
+                <div class="d-flex gap-2">
+                  <a id="store-det-btn-whatsapp" href="#" target="_blank" class="btn btn-sm btn-success d-none shadow-sm">
+                    <i class="fab fa-whatsapp me-1"></i> محادثة واتساب
+                  </a>
+                  <button type="button" class="btn btn-sm btn-outline-danger shadow-sm" id="store-det-btn-reset-pass">
+                    <i class="fas fa-key me-1"></i> إعادة تعيين كلمة مرور المالك
+                  </button>
+                </div>
+              </div>
+              <div class="row g-3 small">
+                <div class="col-12 col-md-6"><strong>رقم الهاتف / الاتصال:</strong> <span id="store-det-phone">-</span></div>
+                <div class="col-12 col-md-6"><strong>نوع النشاط التجاري:</strong> <span id="store-det-type"></span></div>
+                <div class="col-12 col-md-6"><strong>المالك المسجل:</strong> <span id="store-det-owner"></span></div>
+                <div class="col-12 col-md-6"><strong>العملة الأساسية:</strong> <span id="store-det-currency"></span></div>
+                <div class="col-12 col-md-6"><strong>تاريخ التسجيل:</strong> <span id="store-det-created"></span></div>
+                <div class="col-12 col-md-6"><strong>تاريخ انتهاء الاشتراك:</strong> <span id="store-det-expires" class="fw-bold text-danger"></span></div>
+              </div>
+            </div>
+
+            <!-- Financial Summary -->
+            <div class="card border-success border-2 p-3 bg-white">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="fw-bold text-success mb-0"><i class="fas fa-file-invoice-dollar me-1"></i>السجل المالي للاشتراكات</h6>
+                <span id="store-det-invoices-count" class="badge bg-success-subtle text-success">0 فواتير</span>
+              </div>
+              <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <span>إجمالي المبالغ المسددة من هذا المتجر:</span>
+                <h4 id="store-det-total-paid" class="fw-bold text-success mb-0">₪0.00</h4>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Store Invoices & POS Sales Tab -->
+          <div class="tab-pane fade" id="store-det-tab-sales">
+            <!-- 2.1 Subscription Invoices Table -->
+            <div class="card shadow-none border mb-4">
+              <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <h6 class="fw-bold mb-0 text-success"><i class="fas fa-file-invoice-dollar me-2"></i>فواتير اشتراك المتجر وسندات القبض المسددة</h6>
+                <span class="badge bg-success-subtle text-success" id="store-det-sub-badge-count">0 فواتير</span>
+              </div>
+              <div class="card-body p-0">
+                <div class="table-responsive">
+                  <table class="table table-hover align-middle mb-0 text-center">
+                    <thead class="table-light">
+                      <tr>
+                        <th>#</th>
+                        <th>رقم الفاتورة</th>
+                        <th>المبلغ المسدد</th>
+                        <th>دورة الدفع</th>
+                        <th>طريقة الدفع</th>
+                        <th>الحالة</th>
+                        <th>تاريخ السداد</th>
+                        <th>سند القبض</th>
+                      </tr>
+                    </thead>
+                    <tbody id="store-det-sub-invoices-tbody">
+                      <!-- Populated dynamically -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2.2 POS Sales Invoices Table -->
+            <div class="card shadow-none border">
+              <div class="card-header bg-white py-3">
+                <h6 class="fw-bold mb-0 text-primary"><i class="fas fa-receipt me-2"></i>فواتير مبيعات ونقاط البيع الصادرة من كاشير المتجر (POS)</h6>
+              </div>
+              <div class="card-body p-0">
+                <div class="table-responsive">
+                  <table class="table table-hover align-middle mb-0 text-center">
+                    <thead class="table-light">
+                      <tr>
+                        <th>#</th>
+                        <th>رقم الفاتورة</th>
+                        <th>المبلغ الإجمالي</th>
+                        <th>طريقة الدفع</th>
+                        <th>الحالة</th>
+                        <th>التاريخ والوقت</th>
+                      </tr>
+                    </thead>
+                    <tbody id="store-det-sales-tbody">
+                      <!-- Populated dynamically -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Store Staff & Cashiers Tab -->
+          <div class="tab-pane fade" id="store-det-tab-staff">
+            <div class="card shadow-none border">
+              <div class="card-header bg-white py-3">
+                <h6 class="fw-bold mb-0 text-primary"><i class="fas fa-users me-2"></i>الموظفين والكاشيرات المسجلين بالمتجر</h6>
+              </div>
+              <div class="card-body p-0">
+                <div class="table-responsive">
+                  <table class="table table-hover align-middle mb-0 text-center">
+                    <thead class="table-light">
+                      <tr>
+                        <th>#</th>
+                        <th>الاسم الكامل</th>
+                        <th>البريد الإلكتروني</th>
+                        <th>الدور الوظيفي</th>
+                        <th>الحالة</th>
+                      </tr>
+                    </thead>
+                    <tbody id="store-det-staff-tbody">
+                      <!-- Populated dynamically -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. Store Shifts History Tab -->
+          <div class="tab-pane fade" id="store-det-tab-shifts">
+            <div class="card shadow-none border">
+              <div class="card-header bg-white py-3">
+                <h6 class="fw-bold mb-0 text-primary"><i class="fas fa-cash-register me-2"></i>سجل جلسات وشفتات الكاشير (Shifts History)</h6>
+              </div>
+              <div class="card-body p-0">
+                <div class="table-responsive">
+                  <table class="table table-hover align-middle mb-0 text-center">
+                    <thead class="table-light">
+                      <tr>
+                        <th>#</th>
+                        <th>رقم الشفت</th>
+                        <th>الكاشير</th>
+                        <th>العهدة الافتتاحية</th>
+                        <th>حالة الجلسة</th>
+                        <th>تاريخ البدء</th>
+                      </tr>
+                    </thead>
+                    <tbody id="store-det-shifts-tbody">
+                      <!-- Populated dynamically -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. Store Active Devices Tab -->
+          <div class="tab-pane fade" id="store-det-tab-devices">
+            <div class="card border-0 shadow-none">
+              <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <div class="d-flex align-items-center gap-2">
+                  <span id="store-det-devices-badge" class="badge bg-primary fs-6">0 أجهزة نشطة</span>
+                  <span class="text-secondary small fw-bold" id="store-det-devices-limit">الحد المسموح: 1 جهاز</span>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-danger" id="store-det-btn-disconnect-all" onclick="window.disconnectAllStoreDevicesFromDetails()">
+                  <i class="fas fa-door-open me-1"></i> طرد وتسجيل خروج جميع الأجهزة
+                </button>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th>الجهاز / الموديل</th>
+                      <th>معرف الجهاز (Device ID)</th>
+                      <th>نظام التشغيل والتطبيق</th>
+                      <th>آخر ظهور</th>
+                      <th>الحالة</th>
+                      <th class="text-center">إجراءات</th>
+                    </tr>
+                  </thead>
+                  <tbody id="store-det-devices-tbody">
+                    <tr>
+                      <td colspan="6" class="text-center py-4 text-muted">لا توجد أجهزة متصلة حالياً</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer bg-light d-flex justify-content-between flex-wrap gap-2">
+        <div class="d-flex gap-2 flex-wrap">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إغلاق</button>
+          <button type="button" class="btn btn-outline-info" id="store-det-btn-seed-data" title="توليد بيانات تجريبية فورية لمعاينة كافة التبويبات">
+            <i class="fas fa-magic me-1"></i> توليد بيانات تجريبية للمتجر
+          </button>
+          <button type="button" class="btn btn-outline-success" id="store-det-btn-backup">
+            <i class="fas fa-download me-1"></i> تصدير نسخة المتجر (Backup)
+          </button>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+          <button type="button" class="btn btn-outline-primary" id="store-det-btn-add-employee">
+            <i class="fas fa-user-plus me-1"></i> إضافة موظف
+          </button>
+          <button type="button" class="btn btn-primary" id="store-det-btn-manage-sub">
+            <i class="fas fa-edit me-1"></i> إدارة وتجديد الاشتراك
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Reset Store Owner Password -->
+<div class="modal fade" id="modal-reset-owner-password" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form id="form-reset-owner-password">
+        <input type="hidden" id="reset-owner-id">
+        <input type="hidden" id="reset-owner-phone">
+        <div class="modal-header bg-danger-subtle">
+          <h5 class="modal-title fw-bold text-danger"><i class="fas fa-key me-2"></i>إعادة تعيين كلمة مرور مالك المتجر</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="p-3 bg-light rounded border mb-3 small">
+            <div><strong>اسم المالك:</strong> <span id="reset-owner-name" class="fw-bold"></span></div>
+            <div><strong>البريد الإلكتروني:</strong> <code id="reset-owner-email"></code></div>
+            <div><strong>المتجر:</strong> <span id="reset-owner-store"></span></div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-bold">كلمة المرور الجديدة <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <input type="text" id="reset-owner-new-password" class="form-control font-monospace" required minlength="6" dir="ltr">
+              <button class="btn btn-outline-secondary" type="button" onclick="document.getElementById('reset-owner-new-password').value = window.generateRandomPassword()">
+                <i class="fas fa-random"></i> توليد عشوائي
+              </button>
+            </div>
+            <small class="text-muted">سيتم تشفير كلمة المرور وتحديثها فوراً في حساب المستخدم.</small>
+          </div>
+          <div class="card p-3 bg-light border rounded-3 mb-2">
+            <div class="fw-bold text-dark small mb-2"><i class="fas fa-paper-plane text-primary me-1"></i> خيارات إشعار المالك بعد الحفظ:</div>
+            <div class="form-check form-switch mb-2">
+              <input class="form-check-input" type="checkbox" id="reset-owner-send-email" checked>
+              <label class="form-check-label small fw-bold" for="reset-owner-send-email">
+                <i class="fas fa-envelope text-primary me-1"></i> إرسال تفاصيل الدخول لبريد المالك
+              </label>
+            </div>
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="reset-owner-send-wa" checked>
+              <label class="form-check-label small fw-bold" for="reset-owner-send-wa">
+                <i class="fab fa-whatsapp text-success me-1"></i> إرسال تفاصيل الدخول عبر واتساب
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer bg-light">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+          <button type="submit" class="btn btn-danger fw-bold" id="btn-submit-reset-password">
+            <i class="fas fa-key me-1"></i> حفظ وتحديث كلمة المرور
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Create Promo Code -->
+<div class="modal fade" id="modal-create-promo-code" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form id="form-create-promo-code">
+        <div class="modal-header bg-light">
+          <h5 class="modal-title fw-bold"><i class="fas fa-ticket-alt text-primary me-2"></i>إنشاء كود خصم جديد (Promo Code)</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="mb-3">
+            <label class="form-label fw-bold">كود الخصم (الكوبون) <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <input type="text" id="promo-code-input" class="form-control font-monospace text-uppercase" placeholder="مثال: SUMMER2026" required dir="ltr">
+              <button class="btn btn-outline-secondary" type="button" onclick="document.getElementById('promo-code-input').value = 'PROMO' + Math.floor(1000 + Math.random() * 9000)">توليد كود</button>
+            </div>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label fw-bold">نوع الخصم</label>
+              <select id="promo-discount-type" class="form-select">
+                <option value="percent">نسبة مئوية (%)</option>
+                <option value="fixed">مبلغ نقدي ثابت (₪)</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-bold">قيمة الخصم <span class="text-danger">*</span></label>
+              <input type="number" step="0.5" id="promo-discount-val" class="form-control" value="10" min="0" required>
+            </div>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label fw-bold">الحد الأقصى لمرات الاستخدام</label>
+              <input type="number" id="promo-max-uses" class="form-control" placeholder="اتركه فارغاً للاستخدام غير المحدود">
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-bold">تاريخ الانتهاء</label>
+              <input type="date" id="promo-expires-at" class="form-control">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer bg-light">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+          <button type="submit" class="btn btn-primary fw-bold">
+            <i class="fas fa-check-circle me-1"></i> حفظ وتفعيل الكوبون
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Admin Create Store Employee -->
+<div class="modal fade" id="modal-admin-add-employee" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold"><i class="fas fa-user-plus me-2 text-primary"></i>إضافة موظف للمتجر</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="form-admin-add-employee">
+        <div class="modal-body">
+          <input type="hidden" id="admin-add-emp-store-id" />
+          <div class="mb-3">
+            <label class="form-label text-secondary fw-bold">الاسم الكامل <span class="text-danger">*</span></label>
+            <input type="text" id="admin-add-emp-name" class="form-control" required placeholder="مثال: أحمد محمد">
+          </div>
+          <div class="mb-3">
+            <label class="form-label text-secondary fw-bold">البريد الإلكتروني <span class="text-danger">*</span></label>
+            <input type="email" id="admin-add-emp-email" class="form-control" required placeholder="name@example.com" dir="ltr">
+          </div>
+          <div class="mb-3">
+            <label class="form-label text-secondary fw-bold">كلمة المرور الابتدائية <span class="text-danger">*</span></label>
+            <input type="text" id="admin-add-emp-password" class="form-control" required minlength="6" dir="ltr">
+          </div>
+          <div class="mb-3">
+            <label class="form-label text-secondary fw-bold">الدور (Role) <span class="text-danger">*</span></label>
+            <select id="admin-add-emp-role" class="form-select" required>
+              <option value="">جاري تحميل الأدوار...</option>
+            </select>
+          </div>
+          <hr>
+          <h6 class="fw-bold mb-3">تخصيص الصلاحيات الاستثنائية</h6>
+          <div id="admin-add-emp-permissions" class="row g-2">
+            <!-- Permissions checkboxes populated via JS -->
+          </div>
+        </div>
+        <div class="modal-footer bg-light">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+          <button type="submit" class="btn btn-primary" id="btn-admin-add-emp">
+            <i class="fas fa-save me-1"></i> حفظ وإنشاء
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+
+
+  <!-- Modal: Admin Employee Form -->
+  <div class="modal fade" id="modal-admin-employee" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg">
+        <div class="modal-header border-bottom-0 pb-0">
+          <h5 class="modal-title fw-bold" id="admin-employee-modal-title">إضافة مساعد جديد</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="admin-employee-form">
+            <div class="mb-3">
+              <label class="form-label">الاسم الكامل <span class="text-danger">*</span></label>
+              <input type="text" id="admin-emp-name" class="form-control" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">البريد الإلكتروني <span class="text-danger">*</span></label>
+              <input type="email" id="admin-emp-email" class="form-control" required autocomplete="new-password">
+            </div>
+            <div class="mb-3">
+              <label class="form-label">رقم الهاتف</label>
+              <input type="text" id="admin-emp-phone" class="form-control">
+            </div>
+            <div class="mb-3">
+              <label class="form-label">الصلاحيات المخصصة <span class="text-danger">*</span></label>
+              <div id="admin-emp-permissions" class="border rounded p-3" style="max-height: 250px; overflow-y: auto;">
+                <!-- Loaded dynamically -->
+              </div>
+            </div>
+            <div class="mb-3" id="admin-emp-password-container">
+              <label class="form-label">كلمة المرور المؤقتة <span class="text-danger">*</span></label>
+              <input type="password" id="admin-emp-password" class="form-control" required autocomplete="new-password">
+              <small class="text-muted">سيستخدمها المساعد لتسجيل الدخول أول مرة.</small>
+            </div>
+            <div class="text-end mt-4">
+              <button type="button" class="btn btn-light" data-bs-dismiss="modal">إلغاء</button>
+              <button type="submit" class="btn btn-primary" id="admin-emp-save-btn">حفظ وإضافة</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Edit Admin Employee Data -->
+  <div class="modal fade" id="modal-edit-admin-employee" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg">
+        <div class="modal-header border-bottom-0 pb-0">
+          <h5 class="modal-title fw-bold">عرض وتعديل بيانات المساعد</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="edit-admin-employee-form">
+            <input type="hidden" id="edit-admin-emp-id">
+            <input type="hidden" id="edit-admin-emp-user-id">
+            <div class="mb-3">
+              <label class="form-label">الاسم الكامل <span class="text-danger">*</span></label>
+              <input type="text" id="edit-admin-emp-name" class="form-control" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">البريد الإلكتروني</label>
+              <input type="email" id="edit-admin-emp-email" class="form-control" readonly disabled>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">رقم الهاتف</label>
+              <input type="text" id="edit-admin-emp-phone" class="form-control">
+            </div>
+            <div class="mb-3">
+              <label class="form-label">الصلاحيات المخصصة <span class="text-danger">*</span></label>
+              <div id="edit-admin-emp-permissions" class="border rounded p-3" style="max-height: 250px; overflow-y: auto;">
+                <!-- Loaded dynamically -->
+              </div>
+            </div>
+            <div class="text-end mt-4">
+              <button type="button" class="btn btn-light" data-bs-dismiss="modal">إلغاء</button>
+              <button type="submit" class="btn btn-primary" id="edit-admin-save-btn">حفظ التعديلات</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Settings Modal -->
+  <div class="modal fade" id="modal-admin-settings" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg">
+        <div class="modal-header border-bottom-0 pb-0">
+          <h5 class="modal-title fw-bold">إعدادات حساب مدير النظام</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="admin-settings-form">
+            <div class="mb-3">
+              <label class="form-label fw-bold">الاسم الكامل <span class="text-danger">*</span></label>
+              <input type="text" id="admin-setting-name" class="form-control" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-bold">كلمة المرور الجديدة</label>
+              <input type="password" id="admin-setting-password" class="form-control" placeholder="اتركه فارغاً إذا لم ترغب بتغييرها">
+              <small class="text-secondary">يجب ألا تقل عن 6 أحرف.</small>
+            </div>
+            <div class="text-end mt-4">
+              <button type="button" class="btn btn-light" data-bs-dismiss="modal">إلغاء</button>
+              <button type="submit" class="btn btn-primary fw-bold" id="admin-setting-save-btn">
+                <i class="fas fa-save me-1"></i> حفظ التعديلات
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container for Realtime Feedback -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Bootstrap 5 JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Application Script -->
+</body>
+</html>
